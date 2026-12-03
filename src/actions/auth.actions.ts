@@ -1,0 +1,137 @@
+'use server';
+
+import { redirect } from 'next/navigation';
+import { getPublicEnv, isSupabaseConfigured } from '@/env';
+import { getDashboardPathForRole } from '@/lib/auth/guards';
+import { createClient } from '@/lib/supabase/server';
+import {
+  fail,
+  fromZodError,
+  ok,
+  type ActionResult,
+} from '@/lib/utils/action-response';
+import {
+  signInSchema,
+  signUpSchema,
+  type SignInInput,
+  type SignUpInput,
+} from '@/validations/auth.schema';
+
+export interface AuthRedirectPayload {
+  redirectTo: string;
+  requiresEmailVerification?: boolean;
+}
+
+export async function signUpAction(
+  input: SignUpInput
+): Promise<ActionResult<AuthRedirectPayload>> {
+  if (!isSupabaseConfigured()) {
+    return fail(
+      'Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local.'
+    );
+  }
+
+  const parsed = signUpSchema.safeParse(input);
+  if (!parsed.success) {
+    return fromZodError(parsed.error);
+  }
+
+  const { email, password, role, full_name, company_name, contact_name } =
+    parsed.data;
+
+  const supabase = await createClient();
+  const { NEXT_PUBLIC_APP_URL } = getPublicEnv();
+
+  const metadata =
+    role === 'employer'
+      ? {
+          role: 'employer',
+          company_name: company_name ?? '',
+          contact_name: contact_name ?? '',
+        }
+      : {
+          role: 'employee',
+          full_name: full_name ?? '',
+        };
+
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: `${NEXT_PUBLIC_APP_URL}/auth/callback`,
+      data: metadata,
+    },
+  });
+
+  if (error) {
+    return fail(error.message);
+  }
+
+  // If email confirmation is required, session is null until callback completes.
+  if (!data.session) {
+    return ok({
+      redirectTo: '/login',
+      requiresEmailVerification: true,
+    });
+  }
+
+  return ok({
+    redirectTo: getDashboardPathForRole(role),
+    requiresEmailVerification: false,
+  });
+}
+
+export async function signInAction(
+  input: SignInInput
+): Promise<ActionResult<AuthRedirectPayload>> {
+  if (!isSupabaseConfigured()) {
+    return fail(
+      'Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local.'
+    );
+  }
+
+  const parsed = signInSchema.safeParse(input);
+  if (!parsed.success) {
+    return fromZodError(parsed.error);
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: parsed.data.email,
+    password: parsed.data.password,
+  });
+
+  if (error || !data.user) {
+    return fail(error?.message ?? 'Invalid email or password.');
+  }
+
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('role, account_status')
+    .eq('id', data.user.id)
+    .maybeSingle();
+
+  if (profileError || !profile) {
+    return fail('Profile record not found. Please contact support.');
+  }
+
+  if (profile.account_status === 'suspended') {
+    await supabase.auth.signOut();
+    return fail(
+      'Your account has been suspended by an administrator. Contact support for assistance.'
+    );
+  }
+
+  return ok({
+    redirectTo: getDashboardPathForRole(profile.role),
+  });
+}
+
+export async function signOutAction(): Promise<void> {
+  if (!isSupabaseConfigured()) {
+    redirect('/login');
+  }
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect('/login');
+}
