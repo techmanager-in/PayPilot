@@ -4,6 +4,8 @@ import { BrandLogo } from '@/components/ui/brand-logo';
 import { getCurrentProfile, getDashboardPathForRole } from '@/lib/auth/guards';
 import { isSupabaseConfigured } from '@/env';
 
+export const dynamic = 'force-dynamic';
+
 export default async function PublicLayout({
   children,
 }: {

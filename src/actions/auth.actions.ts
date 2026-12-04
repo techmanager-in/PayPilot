@@ -27,7 +27,7 @@ export async function signUpAction(
 ): Promise<ActionResult<AuthRedirectPayload>> {
   if (!isSupabaseConfigured()) {
     return fail(
-      'Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local.'
+      'Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in your environment variables.'
     );
   }
 
@@ -119,7 +119,7 @@ export async function signInAction(
 ): Promise<ActionResult<AuthRedirectPayload>> {
   if (!isSupabaseConfigured()) {
     return fail(
-      'Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local.'
+      'Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in your environment variables.'
     );
   }
 
@@ -165,7 +165,7 @@ export async function adminSignInAction(
 ): Promise<ActionResult<AuthRedirectPayload>> {
   if (!isSupabaseConfigured()) {
     return fail(
-      'Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local.'
+      'Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in your environment variables.'
     );
   }
 

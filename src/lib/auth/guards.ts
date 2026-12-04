@@ -92,7 +92,7 @@ export async function assertActionRole(
     return {
       authorized: false,
       error:
-        'Supabase is not configured yet. Add your project keys to .env.local.',
+        'Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in your environment variables.',
     };
   }
 

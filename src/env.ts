@@ -21,6 +21,8 @@ const serverEnvSchema = publicEnvSchema.extend({
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
+const CLOUDFLARE_CONTEXT_SYMBOL = Symbol.for('__cloudflare-context__');
+
 function isPlaceholderValue(value: string | undefined): boolean {
   if (!value) return true;
   const normalized = value.trim().toLowerCase();
@@ -30,6 +32,100 @@ function isPlaceholderValue(value: string | undefined): boolean {
     normalized.includes('your-supabase-') ||
     normalized === 'replace-me'
   );
+}
+
+function readCloudflareEnv(key: string): string | undefined {
+  try {
+    const globalObj = globalThis as Record<PropertyKey, unknown>;
+    const cfContext = globalObj[CLOUDFLARE_CONTEXT_SYMBOL] as
+      | { env?: Record<string, unknown> }
+      | undefined;
+    const value = cfContext?.env?.[key];
+    return typeof value === 'string' && value.trim().length > 0
+      ? value.trim()
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Reads runtime environment variables on the server without triggering
+ * Next.js/webpack static build-time inlining of `process.env.NEXT_PUBLIC_*`.
+ * Checks both Node `process.env` (populated by `.env*` / `nodejs_compat`) and
+ * OpenNext Cloudflare Workers context (`Symbol.for('__cloudflare-context__')`).
+ */
+function readServerRuntimeEnv(key: string): string | undefined {
+  if (typeof window !== 'undefined') return undefined;
+
+  const runtimeEnv =
+    typeof process !== 'undefined' && process.env
+      ? (process.env as Record<string, string | undefined>)
+      : undefined;
+
+  const fromProcess = runtimeEnv?.[key];
+  if (typeof fromProcess === 'string' && fromProcess.trim().length > 0) {
+    return fromProcess.trim();
+  }
+
+  return readCloudflareEnv(key);
+}
+
+function firstValidValue(
+  ...candidates: (string | undefined)[]
+): string | undefined {
+  for (const candidate of candidates) {
+    if (!isPlaceholderValue(candidate)) {
+      return candidate?.trim();
+    }
+  }
+  return undefined;
+}
+
+function resolvePublicEnvRaw() {
+  // Literal access preserves Next.js build-time inlining for browser bundles.
+  const buildUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const buildAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const buildAppUrl = process.env.NEXT_PUBLIC_APP_URL;
+
+  const url = firstValidValue(
+    buildUrl,
+    readServerRuntimeEnv('NEXT_PUBLIC_SUPABASE_URL'),
+    readServerRuntimeEnv('SUPABASE_URL')
+  );
+
+  const anonKey = firstValidValue(
+    buildAnonKey,
+    readServerRuntimeEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'),
+    readServerRuntimeEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'),
+    readServerRuntimeEnv('SUPABASE_ANON_KEY')
+  );
+
+  const appUrl =
+    firstValidValue(
+      buildAppUrl,
+      readServerRuntimeEnv('NEXT_PUBLIC_APP_URL'),
+      readServerRuntimeEnv('APP_URL')
+    ) ?? 'http://localhost:3000';
+
+  return {
+    NEXT_PUBLIC_SUPABASE_URL: url,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: anonKey,
+    NEXT_PUBLIC_APP_URL: appUrl,
+  };
+}
+
+function resolveServerEnvRaw() {
+  const publicRaw = resolvePublicEnvRaw();
+  const serviceRoleKey = firstValidValue(
+    readServerRuntimeEnv('SUPABASE_SERVICE_ROLE_KEY'),
+    readServerRuntimeEnv('SUPABASE_SECRET_KEY')
+  );
+
+  return {
+    ...publicRaw,
+    SUPABASE_SERVICE_ROLE_KEY: serviceRoleKey,
+  };
 }
 
 function formatEnvErrors(error: z.ZodError): string {
@@ -44,15 +140,7 @@ function formatEnvErrors(error: z.ZodError): string {
 }
 
 export function getPublicEnv(): PublicEnv {
-  // Literal property access is required so Next.js inlines NEXT_PUBLIC_* in client bundles.
-  const raw = {
-    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    NEXT_PUBLIC_APP_URL:
-      process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
-  };
-
-  const parsed = publicEnvSchema.safeParse(raw);
+  const parsed = publicEnvSchema.safeParse(resolvePublicEnvRaw());
   if (!parsed.success) {
     throw new Error(formatEnvErrors(parsed.error));
   }
@@ -64,15 +152,7 @@ export function getServerEnv(): ServerEnv {
     throw new Error('getServerEnv() must only be called on the server');
   }
 
-  const raw = {
-    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    NEXT_PUBLIC_APP_URL:
-      process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
-    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
-  };
-
-  const parsed = serverEnvSchema.safeParse(raw);
+  const parsed = serverEnvSchema.safeParse(resolveServerEnvRaw());
   if (!parsed.success) {
     throw new Error(formatEnvErrors(parsed.error));
   }
@@ -80,32 +160,19 @@ export function getServerEnv(): ServerEnv {
 }
 
 export function isSupabaseConfigured(): boolean {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (isPlaceholderValue(url) || isPlaceholderValue(anonKey)) {
-    return false;
-  }
-
-  return publicEnvSchema.safeParse({
-    NEXT_PUBLIC_SUPABASE_URL: url,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: anonKey,
-    NEXT_PUBLIC_APP_URL:
-      process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
-  }).success;
+  return publicEnvSchema.safeParse(resolvePublicEnvRaw()).success;
 }
 
 export function isAdminSupabaseConfigured(): boolean {
   if (typeof window !== 'undefined') return false;
-  return (
-    isSupabaseConfigured() &&
-    !isPlaceholderValue(process.env.SUPABASE_SERVICE_ROLE_KEY)
-  );
+  return serverEnvSchema.safeParse(resolveServerEnvRaw()).success;
 }
 
 export function getStorageBuckets(): { resumes: string; avatars: string } {
   return {
-    resumes: process.env.SUPABASE_RESUMES_BUCKET?.trim() || 'resumes',
-    avatars: process.env.SUPABASE_AVATARS_BUCKET?.trim() || 'avatars',
+    resumes:
+      readServerRuntimeEnv('SUPABASE_RESUMES_BUCKET') || 'resumes',
+    avatars:
+      readServerRuntimeEnv('SUPABASE_AVATARS_BUCKET') || 'avatars',
   };
 }

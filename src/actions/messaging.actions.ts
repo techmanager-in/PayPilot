@@ -131,7 +131,7 @@ export async function adminNotifyRequirementMatchAction(
   }
   if (!isAdminSupabaseConfigured()) {
     return fail(
-      'SUPABASE_SERVICE_ROLE_KEY is missing in .env.local for admin actions.'
+      'SUPABASE_SERVICE_ROLE_KEY is missing from environment variables for admin actions.'
     );
   }
 
