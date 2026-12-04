@@ -7,10 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit",
-    "build:cf": "opennextjs-cloudflare build",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -25,7 +22,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.20.20",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.0",
@@ -33,7 +29,6 @@
     "eslint": "^9.26.0",
     "eslint-config-next": "^15.5.29",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.8.3",
-    "wrangler": "^4.171.0"
+    "typescript": "^5.8.3"
   }
 }

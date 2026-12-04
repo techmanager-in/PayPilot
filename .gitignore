@@ -32,7 +32,3 @@ next-env.d.ts
 
 # Supabase local temp
 /supabase/.temp
-
-# OpenNext & Wrangler build artifacts
-/.open-next/
-/.wrangler/
