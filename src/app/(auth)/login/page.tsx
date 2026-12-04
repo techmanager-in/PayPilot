@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Eye, EyeOff } from 'lucide-react';
 import { signInAction } from '@/actions/auth.actions';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,6 +21,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
+  const [showPassword, setShowPassword] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [isPending, startTransition] = React.useTransition();
 
@@ -35,24 +37,27 @@ export default function LoginPage() {
         return;
       }
 
-      toast.success('Signed in successfully.');
+      toast.success('Signed in to People Pilot.');
       router.push(result.data.redirectTo);
       router.refresh();
     });
   };
 
   return (
-    <Card>
+    <Card className="mx-auto max-w-md">
       <CardHeader>
-        <CardTitle>Sign in to PayPilot</CardTitle>
+        <CardTitle>Sign in to People Pilot</CardTitle>
         <CardDescription>
-          Access your Employee, Employer, or Admin portal.
+          Enter your email and password to continue to your dashboard.
         </CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4">
           {error && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+            <div
+              role="alert"
+              className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+            >
               {error}
             </div>
           )}
@@ -66,8 +71,10 @@ export default function LoginPage() {
             </label>
             <Input
               id="email"
+              name="email"
               type="email"
-              autoComplete="email"
+              autoComplete="username"
+              spellCheck={false}
               required
               placeholder="you@company.com"
               value={email}
@@ -82,28 +89,49 @@ export default function LoginPage() {
             >
               Password
             </label>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <div className="relative">
+              <Input
+                id="password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                required
+                placeholder="••••••••"
+                className="pr-10"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-pressed={showPassword}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </div>
 
-          <Button type="submit" className="w-full" isLoading={isPending}>
+          <Button
+            type="submit"
+            className="w-full bg-[#0F2B5B] hover:bg-[#173b7a]"
+            isLoading={isPending}
+          >
             Sign In
           </Button>
         </CardContent>
       </form>
       <CardFooter className="justify-center border-t border-slate-100 pt-4 text-sm text-slate-600">
         <span>
-          New to PayPilot?{' '}
+          New to People Pilot?{' '}
           <Link
             href="/register"
-            className="font-semibold text-indigo-600 hover:text-indigo-700"
+            className="font-semibold text-[#1D6CE0] hover:text-[#0F2B5B]"
           >
             Create an account
           </Link>

@@ -2,9 +2,9 @@ import {
   BriefcaseBusiness,
   Building2,
   CheckCircle2,
-  ShieldCheck,
+  FilePlus2,
+  MessageSquare,
   UserCheck,
-  UserPlus,
   Users,
 } from 'lucide-react';
 import {
@@ -21,64 +21,71 @@ export interface MetricsGridProps {
 }
 
 export function MetricsGrid({ metrics }: MetricsGridProps) {
-  const cards = [
+  const items = [
     {
-      label: 'Total Employees',
+      label: 'Total Registrations',
       value: metrics.total_employees,
-      sub: `${metrics.available_employees} available / open`,
+      sub: `${metrics.verified_employees} verified candidates`,
       icon: Users,
+      accent: 'text-[#1D6CE0] bg-blue-50',
     },
     {
-      label: 'Verified Employees',
-      value: metrics.verified_employees,
-      sub: `${metrics.total_employees > 0 ? Math.round((metrics.verified_employees / metrics.total_employees) * 100) : 0}% of talent pool`,
+      label: 'Active Candidates',
+      value: metrics.available_employees,
+      sub: `${metrics.recent_signups_30d} new signups (30d)`,
       icon: UserCheck,
+      accent: 'text-emerald-600 bg-emerald-50',
     },
     {
-      label: 'Total Employers',
+      label: 'Employer Accounts',
       value: metrics.total_employers,
-      sub: `${metrics.verified_employers} verified companies`,
+      sub: `${metrics.verified_employers} verified owners`,
       icon: Building2,
+      accent: 'text-indigo-600 bg-indigo-50',
     },
     {
-      label: 'Verified Employers',
-      value: metrics.verified_employers,
-      sub: 'Trusted hiring orgs',
-      icon: ShieldCheck,
+      label: 'Open Requirements',
+      value: metrics.open_requirements,
+      sub: `${metrics.total_requirements} total posted`,
+      icon: FilePlus2,
+      accent: 'text-amber-600 bg-amber-50',
     },
     {
-      label: 'Total Hiring Requests',
-      value: metrics.total_hiring_requests,
-      sub: 'All-time platform offers',
-      icon: BriefcaseBusiness,
+      label: 'Messages Sent',
+      value: metrics.total_messages,
+      sub: 'Platform conversations',
+      icon: MessageSquare,
+      accent: 'text-sky-600 bg-sky-50',
     },
     {
-      label: 'Accepted / Completed Hires',
+      label: 'Confirmed Hires',
       value: metrics.accepted_hires,
-      sub: 'Confirmed placements',
+      sub: `${metrics.total_hiring_requests} total offers`,
       icon: CheckCircle2,
-    },
-    {
-      label: 'New Signups (30d)',
-      value: metrics.recent_signups_30d,
-      sub: 'Across all portals',
-      icon: UserPlus,
+      accent: 'text-emerald-700 bg-emerald-50',
     },
   ];
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {cards.map((item) => {
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((item) => {
         const Icon = item.icon;
         return (
           <Card key={item.label}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardDescription>{item.label}</CardDescription>
-              <Icon className="h-4 w-4 text-indigo-600" />
+              <div
+                className={`flex h-9 w-9 items-center justify-center rounded-lg ${item.accent}`}
+              >
+                <Icon className="h-4 w-4" />
+              </div>
             </CardHeader>
             <CardContent>
-              <CardTitle className="text-2xl">{item.value}</CardTitle>
-              <p className="mt-1 text-xs text-slate-500">{item.sub}</p>
+              <CardTitle className="text-3xl">{item.value}</CardTitle>
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                <BriefcaseBusiness className="h-3.5 w-3.5 text-slate-400" />
+                <span>{item.sub}</span>
+              </p>
             </CardContent>
           </Card>
         );

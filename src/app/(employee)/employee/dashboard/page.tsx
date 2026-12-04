@@ -1,5 +1,14 @@
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, Clock, FileText, ShieldCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  Bell,
+  BriefcaseBusiness,
+  CheckCircle2,
+  Clock,
+  FileText,
+  MessageSquare,
+  ShieldCheck,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
   Card,
@@ -12,22 +21,28 @@ import { requireRole } from '@/lib/auth/guards';
 import { createClient } from '@/lib/supabase/server';
 import {
   formatAvailability,
+  formatContractType,
   formatCurrency,
   formatDate,
   formatHiringStatus,
   getHiringStatusBadgeVariant,
 } from '@/lib/utils/format';
-import type { EmployeeProfileDTO, HiringRequestWithPartiesDTO } from '@/types/domain.types';
+import type {
+  EmployeeProfileDTO,
+  HiringRequestWithPartiesDTO,
+  JobRequirementDTO,
+  NotificationDTO,
+} from '@/types/domain.types';
 
 function calculateProfileCompleteness(emp: EmployeeProfileDTO): number {
   const checks = [
     emp.full_name.trim().length > 1,
-    Boolean(emp.headline && emp.headline.trim().length > 0),
-    Boolean(emp.bio && emp.bio.trim().length > 0),
+    Boolean(emp.phone && emp.phone.trim().length > 0),
+    emp.age !== null,
+    Boolean(emp.industry && emp.industry.trim().length > 0),
+    Boolean(emp.past_experience && emp.past_experience.trim().length > 0),
     emp.skills.length > 0,
-    emp.experience_years > 0,
     emp.expected_salary !== null,
-    Boolean(emp.location && emp.location.trim().length > 0),
     Boolean(emp.resume_path),
   ];
   const passed = checks.filter(Boolean).length;
@@ -38,7 +53,12 @@ export default async function EmployeeDashboardPage() {
   const { user } = await requireRole(['employee']);
   const supabase = await createClient();
 
-  const [{ data: employee }, { data: requests }] = await Promise.all([
+  const [
+    { data: employee },
+    { data: requests },
+    { data: notifications },
+    { data: openRequirements },
+  ] = await Promise.all([
     supabase
       .from('employee_profiles')
       .select('*')
@@ -52,9 +72,25 @@ export default async function EmployeeDashboardPage() {
       .eq('employee_id', user.id)
       .order('created_at', { ascending: false })
       .limit(5),
+    supabase
+      .from('notifications')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(4),
+    supabase
+      .from('job_requirements')
+      .select('*')
+      .in('status', ['open', 'matched'])
+      .order('created_at', { ascending: false })
+      .limit(4),
   ]);
 
-  const typedRequests = (requests ?? []) as unknown as HiringRequestWithPartiesDTO[];
+  const typedRequests =
+    (requests ?? []) as unknown as HiringRequestWithPartiesDTO[];
+  const typedNotifications = (notifications ?? []) as NotificationDTO[];
+  const typedRequirements = (openRequirements ?? []) as JobRequirementDTO[];
+
   const pendingCount = typedRequests.filter((r) => r.status === 'pending').length;
   const acceptedCount = typedRequests.filter(
     (r) => r.status === 'accepted' || r.status === 'completed'
@@ -63,22 +99,32 @@ export default async function EmployeeDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-100 bg-gradient-to-r from-[#0F2B5B] to-[#1D6CE0] p-6 text-white shadow-sm">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-            Welcome back, {employee?.full_name || 'Talent'}
+          <h2 className="text-2xl font-bold tracking-tight">
+            Hi, {employee?.full_name || 'Candidate'}!
           </h2>
-          <p className="text-sm text-slate-600">
-            Manage your professional visibility and respond to incoming offers.
+          <p className="mt-1 text-sm text-blue-100">
+            Keep going, your journey matters. Keep your CV and experience
+            up-to-date so our agency can match you faster.
           </p>
         </div>
-        <Link
-          href="/employee/profile"
-          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-indigo-700"
-        >
-          <span>Edit Profile</span>
-          <ArrowRight className="h-4 w-4" />
-        </Link>
+        <div className="flex flex-wrap gap-2.5">
+          <Link
+            href="/employee/profile"
+            className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#0F2B5B] shadow-xs hover:bg-blue-50"
+          >
+            <span>View / Edit Profile</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link
+            href="/employee/messages"
+            className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20"
+          >
+            <MessageSquare className="h-4 w-4" />
+            <span>Messages</span>
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -90,10 +136,15 @@ export default async function EmployeeDashboardPage() {
           <CardContent>
             <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
               <div
-                className="h-full rounded-full bg-indigo-600 transition-all"
+                className="h-full rounded-full bg-[#1D6CE0] transition-all"
                 style={{ width: `${completeness}%` }}
               />
             </div>
+            <p className="mt-2 text-xs text-slate-500">
+              {completeness === 100
+                ? 'Your profile is complete!'
+                : 'Add CV & experience to reach 100%'}
+            </p>
           </CardContent>
         </Card>
 
@@ -108,7 +159,9 @@ export default async function EmployeeDashboardPage() {
             <div className="flex items-center gap-1.5 text-xs text-slate-500">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
               <span>
-                {employee?.is_verified ? 'Admin Verified' : 'Awaiting Verification'}
+                {employee?.is_verified
+                  ? 'Verified by People Pilot'
+                  : 'Awaiting Agency Verification'}
               </span>
             </div>
           </CardContent>
@@ -135,8 +188,117 @@ export default async function EmployeeDashboardPage() {
           <CardContent>
             <div className="flex items-center gap-1.5 text-xs text-emerald-600">
               <CheckCircle2 className="h-4 w-4" />
-              <span>Confirmed engagements</span>
+              <span>Confirmed placements</span>
             </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>Your Activity</CardTitle>
+              <CardDescription>
+                Messages and updates from the People Pilot team.
+              </CardDescription>
+            </div>
+            <Link
+              href="/employee/messages"
+              className="text-sm font-semibold text-[#1D6CE0] hover:text-[#0F2B5B]"
+            >
+              Open Inbox
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {typedNotifications.length === 0 ? (
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-8 text-center">
+                <Bell className="h-7 w-7 text-slate-300" />
+                <p className="mt-2 text-sm font-medium text-slate-700">
+                  Your profile is active in our talent pool
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  We will notify you when an employer requirement matches your
+                  skills.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {typedNotifications.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-slate-900">
+                        {item.title}
+                      </p>
+                      <span className="text-xs text-slate-500">
+                        {formatDate(item.created_at)}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-slate-600">{item.body}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>Recommended Opportunities</CardTitle>
+              <CardDescription>
+                Active hiring requirements posted by employers.
+              </CardDescription>
+            </div>
+            <Badge variant="outline">
+              {typedRequirements.length} Open Roles
+            </Badge>
+          </CardHeader>
+          <CardContent>
+            {typedRequirements.length === 0 ? (
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-8 text-center">
+                <BriefcaseBusiness className="h-7 w-7 text-slate-300" />
+                <p className="mt-2 text-sm font-medium text-slate-700">
+                  No open requirements posted yet
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Check back soon as new employers join People Pilot.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {typedRequirements.map((req) => (
+                  <div
+                    key={req.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3.5"
+                  >
+                    <div>
+                      <p className="text-sm font-semibold text-slate-900">
+                        {req.job_title}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {req.industry || 'General'} &bull;{' '}
+                        {formatContractType(req.contract_type)} &bull;{' '}
+                        {req.location || 'Flexible'}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs font-semibold text-[#0F2B5B]">
+                        {req.salary_max
+                          ? `Up to ${formatCurrency(req.salary_max, req.currency)}`
+                          : 'Competitive'}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        {req.experience_min}+ yrs exp
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -144,14 +306,14 @@ export default async function EmployeeDashboardPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>Recent Hiring Requests</CardTitle>
+            <CardTitle>Recent Hiring Offers</CardTitle>
             <CardDescription>
-              Latest offers sent to you by employers on PayPilot.
+              Direct job offers sent to you on People Pilot.
             </CardDescription>
           </div>
           <Link
             href="/employee/offers"
-            className="text-sm font-semibold text-indigo-600 hover:text-indigo-700"
+            className="text-sm font-semibold text-[#1D6CE0] hover:text-[#0F2B5B]"
           >
             View all offers
           </Link>
@@ -161,10 +323,11 @@ export default async function EmployeeDashboardPage() {
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-10 text-center">
               <FileText className="h-8 w-8 text-slate-300" />
               <p className="mt-2 text-sm font-medium text-slate-700">
-                No hiring requests yet
+                No direct offers yet
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                Complete your skills and upload a resume to rank higher in employer searches.
+                Complete your skills and upload a CV so employers and admins can
+                shortlist you.
               </p>
             </div>
           ) : (

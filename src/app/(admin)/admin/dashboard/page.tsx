@@ -30,6 +30,9 @@ const EMPTY_METRICS: AdminDashboardMetrics = {
   total_hiring_requests: 0,
   accepted_hires: 0,
   recent_signups_30d: 0,
+  total_requirements: 0,
+  open_requirements: 0,
+  total_messages: 0,
 };
 
 export default async function AdminDashboardPage() {
@@ -55,24 +58,31 @@ export default async function AdminDashboardPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-            Platform Governance Overview
+            Admin Dashboard
           </h2>
           <p className="text-sm text-slate-600">
-            Live platform KPIs served via single-query PostgreSQL RPC.
+            Overview of People Pilot registrations, requirements, and platform
+            activity.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link
             href="/admin/employees"
             className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
-            Manage Employees
+            Filter Candidates
           </Link>
           <Link
-            href="/admin/employers"
-            className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+            href="/admin/requirements"
+            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
-            Manage Employers
+            Employer Requirements
+          </Link>
+          <Link
+            href="/admin/messages"
+            className="rounded-lg bg-[#0F2B5B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#173b7a]"
+          >
+            Send Messages
           </Link>
         </div>
       </div>
@@ -83,7 +93,7 @@ export default async function AdminDashboardPage() {
         <CardHeader>
           <CardTitle>Recent Registrations</CardTitle>
           <CardDescription>
-            Latest accounts created across the PayPilot platform.
+            Latest accounts created across the People Pilot platform.
           </CardDescription>
         </CardHeader>
         <CardContent>

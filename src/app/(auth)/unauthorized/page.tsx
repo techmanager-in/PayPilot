@@ -39,7 +39,7 @@ export default async function UnauthorizedPage({
         </CardTitle>
         <CardDescription>
           {isSuspended
-            ? 'Your PayPilot account has been suspended by an administrator. Portal actions and profile visibility are disabled.'
+            ? 'Your People Pilot account has been suspended by an administrator. Portal actions and profile visibility are disabled.'
             : 'Your account role does not grant access to the requested portal.'}
         </CardDescription>
       </CardHeader>

@@ -54,10 +54,23 @@ export async function updateEmployeeProfileAction(
       ? null
       : Number(parsed.data.expected_salary);
 
+  const age =
+    parsed.data.age === '' ||
+    parsed.data.age === undefined ||
+    parsed.data.age === null
+      ? null
+      : Number(parsed.data.age);
+
   const { error } = await auth.supabase
     .from('employee_profiles')
     .update({
       full_name: parsed.data.full_name,
+      phone: parsed.data.phone ? parsed.data.phone : null,
+      age,
+      industry: parsed.data.industry ? parsed.data.industry : null,
+      past_experience: parsed.data.past_experience
+        ? parsed.data.past_experience
+        : null,
       headline: parsed.data.headline ? parsed.data.headline : null,
       bio: parsed.data.bio ? parsed.data.bio : null,
       skills: normalizedSkills,
@@ -76,6 +89,7 @@ export async function updateEmployeeProfileAction(
   revalidatePath('/employee/dashboard');
   revalidatePath('/employee/profile');
   revalidatePath('/employer/talent');
+  revalidatePath('/admin/employees');
   return ok({ updated: true });
 }
 

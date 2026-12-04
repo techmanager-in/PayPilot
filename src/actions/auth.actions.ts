@@ -36,8 +36,22 @@ export async function signUpAction(
     return fromZodError(parsed.error);
   }
 
-  const { email, password, role, full_name, company_name, contact_name } =
-    parsed.data;
+  const {
+    email,
+    password,
+    role,
+    full_name,
+    phone,
+    age,
+    industry,
+    experience_years,
+    expected_salary,
+    past_experience,
+    location,
+    skills,
+    company_name,
+    contact_name,
+  } = parsed.data;
 
   const supabase = await createClient();
   const { NEXT_PUBLIC_APP_URL } = getPublicEnv();
@@ -48,10 +62,29 @@ export async function signUpAction(
           role: 'employer',
           company_name: company_name ?? '',
           contact_name: contact_name ?? '',
+          industry: industry ?? '',
         }
       : {
           role: 'employee',
           full_name: full_name ?? '',
+          phone: phone ?? '',
+          age: age === '' || age === null || age === undefined ? '' : String(age),
+          industry: industry ?? '',
+          experience_years:
+            experience_years === '' ||
+            experience_years === null ||
+            experience_years === undefined
+              ? '0'
+              : String(experience_years),
+          expected_salary:
+            expected_salary === '' ||
+            expected_salary === null ||
+            expected_salary === undefined
+              ? ''
+              : String(expected_salary),
+          past_experience: past_experience ?? '',
+          location: location ?? '',
+          skills: Array.isArray(skills) ? skills : [],
         };
 
   const { data, error } = await supabase.auth.signUp({
@@ -124,6 +157,58 @@ export async function signInAction(
 
   return ok({
     redirectTo: getDashboardPathForRole(profile.role),
+  });
+}
+
+export async function adminSignInAction(
+  input: SignInInput
+): Promise<ActionResult<AuthRedirectPayload>> {
+  if (!isSupabaseConfigured()) {
+    return fail(
+      'Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local.'
+    );
+  }
+
+  const parsed = signInSchema.safeParse(input);
+  if (!parsed.success) {
+    return fromZodError(parsed.error);
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: parsed.data.email,
+    password: parsed.data.password,
+  });
+
+  if (error || !data.user) {
+    return fail(error?.message ?? 'Invalid administrator credentials.');
+  }
+
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('role, account_status')
+    .eq('id', data.user.id)
+    .maybeSingle();
+
+  if (profileError || !profile) {
+    await supabase.auth.signOut();
+    return fail('Administrator profile record not found.');
+  }
+
+  if (profile.account_status === 'suspended') {
+    await supabase.auth.signOut();
+    return fail('This administrator account has been suspended.');
+  }
+
+  if (profile.role !== 'admin') {
+    await supabase.auth.signOut();
+    return fail(
+      'Access denied. This login is restricted to People Pilot Administrators.'
+    );
+  }
+
+  return ok({
+    redirectTo: '/admin/dashboard',
   });
 }
 

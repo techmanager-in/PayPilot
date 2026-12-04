@@ -40,6 +40,10 @@ export type Database = {
         Row: {
           id: string;
           full_name: string;
+          phone: string | null;
+          age: number | null;
+          industry: string | null;
+          past_experience: string | null;
           headline: string | null;
           bio: string | null;
           skills: string[];
@@ -60,6 +64,10 @@ export type Database = {
         Insert: {
           id: string;
           full_name?: string;
+          phone?: string | null;
+          age?: number | null;
+          industry?: string | null;
+          past_experience?: string | null;
           headline?: string | null;
           bio?: string | null;
           skills?: string[];
@@ -80,6 +88,10 @@ export type Database = {
         Update: {
           id?: string;
           full_name?: string;
+          phone?: string | null;
+          age?: number | null;
+          industry?: string | null;
+          past_experience?: string | null;
           headline?: string | null;
           bio?: string | null;
           skills?: string[];
@@ -267,6 +279,172 @@ export type Database = {
           },
         ];
       };
+      job_requirements: {
+        Row: {
+          id: string;
+          employer_id: string;
+          job_title: string;
+          industry: string | null;
+          experience_min: number;
+          experience_max: number | null;
+          age_min: number | null;
+          age_max: number | null;
+          salary_min: number | null;
+          salary_max: number | null;
+          currency: string;
+          contract_type: 'full_time' | 'part_time' | 'contract';
+          skills_required: string[];
+          location: string | null;
+          description: string | null;
+          status: 'open' | 'matched' | 'closed';
+          matched_count: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          employer_id: string;
+          job_title: string;
+          industry?: string | null;
+          experience_min?: number;
+          experience_max?: number | null;
+          age_min?: number | null;
+          age_max?: number | null;
+          salary_min?: number | null;
+          salary_max?: number | null;
+          currency?: string;
+          contract_type?: 'full_time' | 'part_time' | 'contract';
+          skills_required?: string[];
+          location?: string | null;
+          description?: string | null;
+          status?: 'open' | 'matched' | 'closed';
+          matched_count?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          employer_id?: string;
+          job_title?: string;
+          industry?: string | null;
+          experience_min?: number;
+          experience_max?: number | null;
+          age_min?: number | null;
+          age_max?: number | null;
+          salary_min?: number | null;
+          salary_max?: number | null;
+          currency?: string;
+          contract_type?: 'full_time' | 'part_time' | 'contract';
+          skills_required?: string[];
+          location?: string | null;
+          description?: string | null;
+          status?: 'open' | 'matched' | 'closed';
+          matched_count?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'job_requirements_employer_id_fkey';
+            columns: ['employer_id'];
+            isOneToOne: false;
+            referencedRelation: 'employer_profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      messages: {
+        Row: {
+          id: string;
+          sender_id: string;
+          recipient_id: string;
+          requirement_id: string | null;
+          subject: string;
+          body: string;
+          is_read: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          sender_id: string;
+          recipient_id: string;
+          requirement_id?: string | null;
+          subject: string;
+          body: string;
+          is_read?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          sender_id?: string;
+          recipient_id?: string;
+          requirement_id?: string | null;
+          subject?: string;
+          body?: string;
+          is_read?: boolean;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'messages_sender_id_fkey';
+            columns: ['sender_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'messages_recipient_id_fkey';
+            columns: ['recipient_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          id: string;
+          user_id: string;
+          type: string;
+          title: string;
+          body: string;
+          link_href: string | null;
+          related_requirement_id: string | null;
+          is_read: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          type?: string;
+          title: string;
+          body: string;
+          link_href?: string | null;
+          related_requirement_id?: string | null;
+          is_read?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          type?: string;
+          title?: string;
+          body?: string;
+          link_href?: string | null;
+          related_requirement_id?: string | null;
+          is_read?: boolean;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -291,6 +469,9 @@ export type Database = {
           total_hiring_requests: number;
           accepted_hires: number;
           recent_signups_30d: number;
+          total_requirements: number;
+          open_requirements: number;
+          total_messages: number;
         }[];
       };
     };
@@ -309,6 +490,7 @@ export type Database = {
         | 'rejected'
         | 'withdrawn'
         | 'completed';
+      requirement_status: 'open' | 'matched' | 'closed';
     };
     CompositeTypes: {
       [_ in never]: never;

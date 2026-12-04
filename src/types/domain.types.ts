@@ -13,6 +13,7 @@ export type HiringStatus =
   | 'rejected'
   | 'withdrawn'
   | 'completed';
+export type RequirementStatus = 'open' | 'matched' | 'closed';
 
 export interface ProfileDTO {
   id: string;
@@ -26,6 +27,10 @@ export interface ProfileDTO {
 export interface EmployeeProfileDTO {
   id: string;
   full_name: string;
+  phone: string | null;
+  age: number | null;
+  industry: string | null;
+  past_experience: string | null;
   headline: string | null;
   bio: string | null;
   skills: string[];
@@ -96,6 +101,66 @@ export interface AdminDashboardMetrics {
   total_hiring_requests: number;
   accepted_hires: number;
   recent_signups_30d: number;
+  total_requirements: number;
+  open_requirements: number;
+  total_messages: number;
+}
+
+export interface JobRequirementDTO {
+  id: string;
+  employer_id: string;
+  job_title: string;
+  industry: string | null;
+  experience_min: number;
+  experience_max: number | null;
+  age_min: number | null;
+  age_max: number | null;
+  salary_min: number | null;
+  salary_max: number | null;
+  currency: string;
+  contract_type: ContractType;
+  skills_required: string[];
+  location: string | null;
+  description: string | null;
+  status: RequirementStatus;
+  matched_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface JobRequirementWithEmployerDTO extends JobRequirementDTO {
+  employer_profiles: Pick<
+    EmployerProfileDTO,
+    'id' | 'company_name' | 'contact_name' | 'industry' | 'location' | 'is_verified'
+  > | null;
+}
+
+export interface MessageDTO {
+  id: string;
+  sender_id: string;
+  recipient_id: string;
+  requirement_id: string | null;
+  subject: string;
+  body: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface MessageWithProfilesDTO extends MessageDTO {
+  sender_profile?: Pick<ProfileDTO, 'id' | 'email' | 'role'> | null;
+  recipient_profile?: Pick<ProfileDTO, 'id' | 'email' | 'role'> | null;
+}
+
+export interface NotificationDTO {
+  id: string;
+  user_id: string;
+  type: string;
+  title: string;
+  body: string;
+  link_href: string | null;
+  related_requirement_id: string | null;
+  is_read: boolean;
+  created_at: string;
 }
 
 export interface AdminAuditLogDTO {

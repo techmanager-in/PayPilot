@@ -6,7 +6,12 @@ export function Table({
   ...props
 }: React.TableHTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="relative w-full overflow-x-auto">
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label="Data table"
+      className="relative w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-blue-600"
+    >
       <table
         className={cn('w-full caption-bottom text-sm', className)}
         {...props}

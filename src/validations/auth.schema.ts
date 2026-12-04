@@ -18,6 +18,43 @@ export const signUpSchema = z
       error: 'Choose either Employee or Employer',
     }),
     full_name: z.string().trim().max(120).optional(),
+    phone: z.string().trim().max(30).optional(),
+    age: z
+      .union([
+        z.literal(''),
+        z.null(),
+        z.coerce
+          .number({ error: 'Age must be a valid number' })
+          .int({ error: 'Age must be a whole number' })
+          .min(16, { error: 'Minimum age is 16' })
+          .max(100, { error: 'Maximum age is 100' }),
+      ])
+      .optional(),
+    industry: z.string().trim().max(100).optional(),
+    experience_years: z
+      .union([
+        z.literal(''),
+        z.null(),
+        z.coerce
+          .number({ error: 'Experience years must be a number' })
+          .int({ error: 'Experience years must be a whole number' })
+          .min(0)
+          .max(70),
+      ])
+      .optional(),
+    expected_salary: z
+      .union([
+        z.literal(''),
+        z.null(),
+        z.coerce
+          .number({ error: 'Expected salary must be a valid number' })
+          .min(0)
+          .max(1000000000),
+      ])
+      .optional(),
+    past_experience: z.string().trim().max(3000).optional(),
+    location: z.string().trim().max(120).optional(),
+    skills: z.array(z.string().trim().min(1).max(40)).max(25).optional(),
     company_name: z.string().trim().max(150).optional(),
     contact_name: z.string().trim().max(120).optional(),
   })

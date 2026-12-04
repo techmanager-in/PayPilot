@@ -1,11 +1,11 @@
--- PayPilot Local Development Seed & Admin Promotion Guide
+-- People Pilot Local Development Seed & Admin Promotion Guide
 -- ---------------------------------------------------------------------------
 -- 1. Promoting your first Admin account (run in Supabase SQL Editor after signup):
 --    Register a normal account via /register first, then run:
 --
 --    UPDATE public.profiles
 --    SET role = 'admin', account_status = 'active'
---    WHERE email = 'admin@paypilot.example';
+--    WHERE email = 'admin@peoplepilot.example';
 --
 -- 2. Optional local dev sample data (safe when auth.users contains matching UUIDs):
 --    In local Supabase dev (`supabase start`), you can seed auth.users directly
@@ -32,11 +32,15 @@ BEGIN
     UPDATE public.employee_profiles
     SET
       full_name = coalesce(nullif(full_name, ''), 'Aarav Sharma'),
+      phone = coalesce(phone, '+91 98765 43210'),
+      age = coalesce(age, 28),
+      industry = coalesce(industry, 'IT & Software'),
+      past_experience = coalesce(past_experience, 'Led full-stack platform development at a Series B SaaS startup; built payment APIs and internal recruitment tools.'),
       headline = coalesce(headline, 'Senior Full-Stack Engineer (TypeScript & Next.js)'),
       bio = coalesce(bio, '7+ years building multi-tenant SaaS platforms, fintech ledgers, and high-throughput APIs.'),
       skills = CASE WHEN cardinality(skills) = 0 THEN ARRAY['TypeScript', 'Next.js', 'PostgreSQL', 'Supabase', 'Node.js'] ELSE skills END,
       experience_years = GREATEST(experience_years, 6),
-      expected_salary = coalesce(expected_salary, 2800000),
+      expected_salary = coalesce(expected_salary, 1200000),
       location = coalesce(location, 'Bengaluru, India'),
       availability_status = 'available'
     WHERE id = v_employee_id;

@@ -11,14 +11,14 @@ export default function NotFound() {
         Page not found
       </h1>
       <p className="mt-2 max-w-md text-sm text-slate-600">
-        The PayPilot page or profile you requested could not be found or is no
-        longer available.
+        The People Pilot page or profile you requested could not be found or is
+        no longer available.
       </p>
       <Link
         href="/"
-        className="mt-6 inline-flex items-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700"
+        className="mt-6 inline-flex items-center rounded-lg bg-[#0F2B5B] px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#173b7a]"
       >
-        Return to PayPilot Home
+        Return to People Pilot Home
       </Link>
     </div>
   );

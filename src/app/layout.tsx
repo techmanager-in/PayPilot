@@ -16,9 +16,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'PayPilot — Workforce & Hiring Platform',
+  title: 'People Pilot — Recruitment & Talent Agency Platform',
   description:
-    'Three-portal talent, employer hiring, and workforce governance platform built on Next.js and Supabase.',
+    'People Pilot connects job seekers, hiring business owners, and agency administrators through three dedicated portals.',
 };
 
 export default function RootLayout({

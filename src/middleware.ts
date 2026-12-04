@@ -8,7 +8,7 @@ const PORTAL_PREFIXES: { prefix: string; role: UserRole }[] = [
   { prefix: '/admin', role: 'admin' },
 ];
 
-const AUTH_ROUTES = ['/login', '/register'];
+const AUTH_ROUTES = ['/login', '/register', '/admin/login'];
 
 function dashboardForRole(role: UserRole): string {
   switch (role) {
@@ -37,12 +37,14 @@ export async function middleware(request: NextRequest) {
   const { supabase, user, response } = await updateSession(request);
   const { pathname } = request.nextUrl;
 
-  const matchedPortal = PORTAL_PREFIXES.find(
-    ({ prefix }) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-  );
   const isAuthRoute = AUTH_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
+  const matchedPortal = isAuthRoute
+    ? undefined
+    : PORTAL_PREFIXES.find(
+        ({ prefix }) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+      );
 
   if (!user) {
     if (matchedPortal) {
