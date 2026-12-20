@@ -34,8 +34,16 @@ function redirectWithCookies(
 }
 
 export async function middleware(request: NextRequest) {
+  const { pathname, searchParams } = request.nextUrl;
+
+  // Handle Supabase auth codes that land on `/` (e.g. Site URL fallback)
+  if (pathname === '/' && searchParams.has('code')) {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = '/auth/callback';
+    return NextResponse.redirect(callbackUrl);
+  }
+
   const { supabase, user, response } = await updateSession(request);
-  const { pathname } = request.nextUrl;
 
   const isAuthRoute = AUTH_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)

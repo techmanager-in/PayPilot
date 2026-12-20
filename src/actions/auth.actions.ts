@@ -1,5 +1,6 @@
 'use server';
 
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getPublicEnv, isSupabaseConfigured } from '@/env';
 import { getDashboardPathForRole } from '@/lib/auth/guards';
@@ -55,6 +56,26 @@ export async function signUpAction(
 
   const supabase = await createClient();
   const { NEXT_PUBLIC_APP_URL } = getPublicEnv();
+  const reqHeaders = await headers();
+  const forwardedHost = reqHeaders.get('x-forwarded-host') || reqHeaders.get('host');
+  const rawProto = reqHeaders.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const hostValue = forwardedHost?.split(',')[0]?.trim();
+  const proto =
+    rawProto === 'http' || rawProto === 'https'
+      ? rawProto
+      : hostValue?.startsWith('localhost') || hostValue?.startsWith('127.0.0.1')
+        ? 'http'
+        : 'https';
+
+  let baseUrl = NEXT_PUBLIC_APP_URL.replace(/\/+$/, '');
+  if (hostValue && !hostValue.includes(' ')) {
+    try {
+      const candidate = new URL(`${proto}://${hostValue}`);
+      baseUrl = candidate.origin;
+    } catch {
+      // Keep validated NEXT_PUBLIC_APP_URL fallback
+    }
+  }
 
   const metadata =
     role === 'employer'
@@ -91,7 +112,7 @@ export async function signUpAction(
     email,
     password,
     options: {
-      emailRedirectTo: `${NEXT_PUBLIC_APP_URL}/auth/callback`,
+      emailRedirectTo: `${baseUrl}/auth/callback`,
       data: metadata,
     },
   });
