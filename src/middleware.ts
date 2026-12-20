@@ -43,8 +43,6 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(callbackUrl);
   }
 
-  const { supabase, user, response } = await updateSession(request);
-
   const isAuthRoute = AUTH_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
@@ -53,6 +51,28 @@ export async function middleware(request: NextRequest) {
     : PORTAL_PREFIXES.find(
         ({ prefix }) => pathname === prefix || pathname.startsWith(`${prefix}/`)
       );
+
+  // Public marketing pages do not require Supabase session checks in Edge Middleware.
+  if (!matchedPortal && !isAuthRoute) {
+    return NextResponse.next();
+  }
+
+  // Skip Supabase Auth roundtrip if no Supabase session cookie is present.
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith('sb-') && c.name.includes('-auth-token'));
+
+  if (!hasAuthCookie) {
+    if (matchedPortal) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = '/login';
+      loginUrl.searchParams.set('next', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+    return NextResponse.next();
+  }
+
+  const { supabase, user, response } = await updateSession(request);
 
   if (!user) {
     if (matchedPortal) {

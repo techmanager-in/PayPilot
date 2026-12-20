@@ -10,6 +10,8 @@ export interface SessionUpdateResult {
   response: NextResponse;
 }
 
+const AUTH_TIMEOUT_MS = 3500;
+
 export async function updateSession(
   request: NextRequest
 ): Promise<SessionUpdateResult> {
@@ -51,10 +53,21 @@ export async function updateSession(
     }
   );
 
-  // Always call getUser() immediately after createServerClient to refresh tokens safely.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Guard against upstream Supabase latency/outages causing 504 MIDDLEWARE_INVOCATION_TIMEOUT
+  let user: User | null = null;
+  try {
+    const result = await Promise.race([
+      supabase.auth.getUser(),
+      new Promise<null>((resolve) =>
+        setTimeout(() => resolve(null), AUTH_TIMEOUT_MS)
+      ),
+    ]);
+    if (result && 'data' in result) {
+      user = result.data.user ?? null;
+    }
+  } catch {
+    user = null;
+  }
 
   return {
     supabase,
