@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 import PageFlip from '@/components/public/page-flip';
 
 const CHAPTERS: {
@@ -178,22 +179,17 @@ const PEOPLE_PILOT_PAGES: ReactNode[] = [
       aria-hidden="true"
       className="pointer-events-none absolute -top-[18cqw] -right-[18cqw] size-[48cqw] rounded-full bg-[#0095EB]/20 blur-2xl"
     />
-    <div className="relative z-10 flex size-[16cqw] items-center justify-center rounded-[4cqw] border border-white/20 bg-white/10 shadow-inner">
-      <svg
-        aria-hidden="true"
-        className="size-[9cqw] text-[#38BDF8]"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={1.6}
-        viewBox="0 0 24 24"
-      >
-        <circle cx="12" cy="12" r="10" />
-        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-      </svg>
+    <div className="relative z-10 flex size-[20cqw] items-center justify-center rounded-[5cqw] bg-white p-[2.4cqw] shadow-xl ring-4 ring-white/15">
+      <Image
+        src="/images/people-pilot-mark.png"
+        alt="People Pilot logo"
+        width={120}
+        height={120}
+        priority
+        className="size-full object-contain"
+      />
     </div>
-    <p className="relative z-10 mt-[6cqw] font-black text-[7.2cqw] leading-none tracking-tight">
+    <p className="relative z-10 mt-[5.5cqw] font-black text-[7.2cqw] leading-none tracking-tight">
       People Pilot
     </p>
     <p className="relative z-10 mt-[2.4cqw] font-semibold text-[2.8cqw] text-sky-300 uppercase tracking-[0.28em]">
@@ -218,7 +214,16 @@ const PEOPLE_PILOT_PAGES: ReactNode[] = [
     key="back-cover"
     className="relative flex size-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#08255A] to-[#0E3A8A] px-[9cqw] text-center text-white"
   >
-    <p className="font-bold text-[2.8cqw] text-sky-300 uppercase tracking-[0.24em]">
+    <div className="flex size-[13cqw] items-center justify-center rounded-[3.2cqw] bg-white p-[1.8cqw] shadow-lg ring-2 ring-white/15">
+      <Image
+        src="/images/people-pilot-mark.png"
+        alt="People Pilot logo"
+        width={80}
+        height={80}
+        className="size-full object-contain"
+      />
+    </div>
+    <p className="mt-[4cqw] font-bold text-[2.8cqw] text-sky-300 uppercase tracking-[0.24em]">
       People Pilot
     </p>
     <h3 className="mt-[3cqw] font-extrabold text-[5.4cqw] leading-tight tracking-tight">

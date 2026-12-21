@@ -62,6 +62,21 @@ export const LEADERSHIP_TEAM = [
       'Stakeholder Engagement',
     ],
   },
+  {
+    name: 'Pintu Jha',
+    role: 'Director',
+    photo: '/images/pintu-jha.jpg',
+    bio: [
+      "Pintu Jha is the Director of PeoplePilot, a payroll company that supplies manpower to businesses, with every employee on PeoplePilot's own payroll. He brings over 11 years of corporate experience across finance, operations and e-commerce, having handled and managed businesses at different stages of their growth, and has deep experience in the hotel industry, where he has managed operations end to end.",
+      'As a director, his approach is simple: build businesses that run on clean financials, tight processes and teams that deliver. That is what PeoplePilot gives its clients — dependable people, managed end to end, so they can focus on their own business.',
+    ],
+    expertise: [
+      'Finance & Operations',
+      'Payroll & Manpower Supply',
+      'E-Commerce & Business Scaling',
+      'Hospitality Operations',
+    ],
+  },
 ] as const;
 
 export const CORE_SERVICES: CoreServiceItem[] = [
