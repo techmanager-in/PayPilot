@@ -4,12 +4,15 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  ArrowRight,
   Building2,
   CheckCircle2,
   Eye,
   EyeOff,
+  FileSignature,
   FileUp,
   Plus,
+  ShieldAlert,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -25,6 +28,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
@@ -82,6 +86,8 @@ export default function RegisterPage() {
 
   const [error, setError] = React.useState<string | null>(null);
   const [verificationSent, setVerificationSent] = React.useState(false);
+  const [agreementPopupOpen, setAgreementPopupOpen] = React.useState(false);
+  const [signedInImmediately, setSignedInImmediately] = React.useState(false);
   const [isPending, startTransition] = React.useTransition();
 
   const addSkill = () => {
@@ -144,6 +150,9 @@ export default function RegisterPage() {
 
       if (result.data.requiresEmailVerification) {
         setVerificationSent(true);
+        if (role === 'employee') {
+          setAgreementPopupOpen(true);
+        }
         toast.success('Check your inbox to confirm your email address.');
         return;
       }
@@ -161,37 +170,163 @@ export default function RegisterPage() {
       }
 
       toast.success('Welcome to People Pilot! Your account is ready.');
+      if (role === 'employee') {
+        setSignedInImmediately(true);
+        setAgreementPopupOpen(true);
+        return;
+      }
+
       router.push(result.data.redirectTo);
       router.refresh();
     });
   };
 
+  const openAgreementPage = () => {
+    setAgreementPopupOpen(false);
+    if (signedInImmediately) {
+      router.push('/employee/agreement');
+      router.refresh();
+      return;
+    }
+    const query = new URLSearchParams({
+      name: fullName.trim(),
+      place: location.trim(),
+      email: email.trim().toLowerCase(),
+    });
+    router.push(`/employment-agreement?${query.toString()}`);
+  };
+
+  const agreementPopup = (
+    <Dialog
+      open={agreementPopupOpen}
+      onClose={() => {
+        setAgreementPopupOpen(false);
+        if (signedInImmediately) {
+          router.push('/employee/dashboard');
+          router.refresh();
+        }
+      }}
+      title="Employment Terms & E-Signature Required"
+      description="Step required for all new People Pilot employee accounts"
+    >
+      <div className="space-y-4">
+        <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-[#F8FBFF] p-4 text-sm text-slate-700">
+          <ShieldAlert
+            className="mt-0.5 h-5 w-5 shrink-0 text-[#0095EB]"
+            aria-hidden="true"
+          />
+          <div className="space-y-1.5">
+            <p className="font-semibold text-[#08255A]">
+              Your employee account has been created!
+            </p>
+            <p className="leading-relaxed">
+              Before completing onboarding, you must review our{' '}
+              <strong>Employment Agreement (Terms &amp; Conditions)</strong> and
+              submit your <strong>e-signature</strong>.
+              {verificationSent
+                ? ` We also sent a verification link to ${email}.`
+                : ''}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              setAgreementPopupOpen(false);
+              if (signedInImmediately) {
+                router.push('/employee/dashboard');
+                router.refresh();
+              }
+            }}
+          >
+            Later
+          </Button>
+          <Button
+            type="button"
+            className="bg-[#08255A] text-white hover:bg-[#10347A]"
+            onClick={openAgreementPage}
+          >
+            <FileSignature className="h-4 w-4" aria-hidden="true" />
+            <span>Accept Terms &amp; E-Sign</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+
+  if (signedInImmediately) {
+    return (
+      <>
+        {agreementPopup}
+        <Card className="mx-auto max-w-md">
+          <CardHeader>
+            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+              <CheckCircle2 className="h-6 w-6" />
+            </div>
+            <CardTitle className="text-center">Account Created</CardTitle>
+            <CardDescription className="text-center">
+              Please review and e-sign our Employment Agreement to complete your
+              People Pilot onboarding.
+            </CardDescription>
+          </CardHeader>
+          <CardFooter className="flex flex-wrap justify-center gap-3">
+            <Button
+              type="button"
+              className="bg-[#08255A] text-white hover:bg-[#10347A]"
+              onClick={openAgreementPage}
+            >
+              <FileSignature className="h-4 w-4" aria-hidden="true" />
+              <span>Open &amp; E-Sign Agreement</span>
+            </Button>
+          </CardFooter>
+        </Card>
+      </>
+    );
+  }
+
   if (verificationSent) {
     return (
-      <Card className="mx-auto max-w-md">
-        <CardHeader>
-          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-            <CheckCircle2 className="h-6 w-6" />
-          </div>
-          <CardTitle className="text-center">Verify your email</CardTitle>
-          <CardDescription className="text-center">
-            We sent a confirmation link to <strong>{email}</strong>. Click the
-            link in your inbox to activate your{' '}
-            <span className="font-medium capitalize">{role}</span> account
-            {role === 'employee' && cvFile
-              ? ', then upload your CV from your profile.'
-              : '.'}
-          </CardDescription>
-        </CardHeader>
-        <CardFooter className="justify-center">
-          <Link
-            href="/login"
-            className="text-sm font-semibold text-[#1D6CE0] hover:text-[#0F2B5B]"
-          >
-            Return to Sign In
-          </Link>
-        </CardFooter>
-      </Card>
+      <>
+        {agreementPopup}
+        <Card className="mx-auto max-w-md">
+          <CardHeader>
+            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+              <CheckCircle2 className="h-6 w-6" />
+            </div>
+            <CardTitle className="text-center">Verify your email</CardTitle>
+            <CardDescription className="text-center">
+              We sent a confirmation link to <strong>{email}</strong>. Click the
+              link in your inbox to activate your{' '}
+              <span className="font-medium capitalize">{role}</span> account
+              {role === 'employee' && cvFile
+                ? ', then upload your CV from your profile.'
+                : '.'}
+            </CardDescription>
+          </CardHeader>
+          <CardFooter className="flex flex-wrap justify-center gap-3">
+            {role === 'employee' && (
+              <Button
+                type="button"
+                className="bg-[#08255A] text-white hover:bg-[#10347A]"
+                onClick={openAgreementPage}
+              >
+                <FileSignature className="h-4 w-4" aria-hidden="true" />
+                <span>Review &amp; E-Sign Agreement</span>
+              </Button>
+            )}
+            <Link
+              href="/login"
+              className="text-sm font-semibold text-[#1D6CE0] hover:text-[#0F2B5B]"
+            >
+              Return to Sign In
+            </Link>
+          </CardFooter>
+        </Card>
+      </>
     );
   }
 

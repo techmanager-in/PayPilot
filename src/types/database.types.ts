@@ -445,6 +445,59 @@ export type Database = {
           },
         ];
       };
+      employment_agreements: {
+        Row: {
+          id: string;
+          employee_id: string;
+          employee_name: string;
+          father_name: string;
+          employee_address: string;
+          signature_place: string;
+          signature_svg: string;
+          agreement_version: string;
+          accepted_terms: boolean;
+          signed_at: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          employee_id: string;
+          employee_name: string;
+          father_name: string;
+          employee_address: string;
+          signature_place: string;
+          signature_svg: string;
+          agreement_version?: string;
+          accepted_terms?: boolean;
+          signed_at?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          employee_id?: string;
+          employee_name?: string;
+          father_name?: string;
+          employee_address?: string;
+          signature_place?: string;
+          signature_svg?: string;
+          agreement_version?: string;
+          accepted_terms?: boolean;
+          signed_at?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'employment_agreements_employee_id_fkey';
+            columns: ['employee_id'];
+            isOneToOne: true;
+            referencedRelation: 'employee_profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;

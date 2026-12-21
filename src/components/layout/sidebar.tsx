@@ -8,6 +8,7 @@ import {
   Building2,
   ClipboardList,
   FilePlus2,
+  FileSignature,
   FileText,
   LayoutDashboard,
   MessageSquare,
@@ -28,6 +29,7 @@ export interface NavItem {
     | 'dashboard'
     | 'profile'
     | 'offers'
+    | 'agreement'
     | 'messages'
     | 'talent'
     | 'requirements'
@@ -43,6 +45,7 @@ const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
   employee: [
     { label: 'Dashboard', href: '/employee/dashboard', icon: 'dashboard' },
     { label: 'My Profile & CV', href: '/employee/profile', icon: 'profile' },
+    { label: 'Agreement & E-Sign', href: '/employee/agreement', icon: 'agreement' },
     { label: 'Hiring Offers', href: '/employee/offers', icon: 'offers' },
     { label: 'Messages', href: '/employee/messages', icon: 'messages' },
   ],
@@ -75,6 +78,8 @@ function renderIcon(icon: NavItem['icon']) {
       return <UserCheck className={cls} />;
     case 'offers':
       return <FileText className={cls} />;
+    case 'agreement':
+      return <FileSignature className={cls} />;
     case 'messages':
       return <MessageSquare className={cls} />;
     case 'requirements':
