@@ -24,6 +24,7 @@ export interface IndustryDetail {
   shortTitle: string;
   tagline: string;
   badge: string;
+  image: string;
   summary: string;
   overview: string;
   whoWeHireFor: string[];
@@ -39,6 +40,8 @@ export interface CareerInsightArticle {
   category: 'For Employers' | 'For Candidates' | 'Industry Insights';
   title: string;
   readTime: string;
+  dateLabel: string;
+  image: string;
   excerpt: string;
   keyTakeaways: string[];
 }
@@ -65,17 +68,23 @@ export const CORE_SERVICES: CoreServiceItem[] = [
   {
     id: 'permanent-recruitment',
     title: 'Permanent Recruitment',
-    shortDesc:
-      'Finding the right professionals for long-term organisational growth.',
+    shortDesc: 'Build your core team with confidence.',
     fullDesc:
       'We help organisations identify, screen, and hire dependable full-time professionals across functional, retail, technical, and leadership categories.',
     iconName: 'user-check',
   },
   {
+    id: 'specialised-industry-recruitment',
+    title: 'Specialist & Technical Hiring',
+    shortDesc: 'Find niche and skilled industry talent.',
+    fullDesc:
+      'Domain-deep hiring verticals—led by our flagship Optical & Eyewear division—where terminology, clinical credentials, and product knowledge matter.',
+    iconName: 'glasses',
+  },
+  {
     id: 'executive-search',
-    title: 'Executive Search & Leadership Hiring',
-    shortDesc:
-      'Identifying experienced professionals and leadership talent for critical business positions.',
+    title: 'Executive Search',
+    shortDesc: 'Hire leaders for greater business impact.',
     fullDesc:
       'Targeted headhunting and confidential shortlisting for senior management, regional leadership, retail heads, and business-critical roles.',
     iconName: 'crown',
@@ -83,38 +92,49 @@ export const CORE_SERVICES: CoreServiceItem[] = [
   {
     id: 'bulk-volume-recruitment',
     title: 'Bulk & Volume Recruitment',
-    shortDesc:
-      'Managing multiple hiring requirements through structured recruitment processes.',
+    shortDesc: 'Scale your multi-location teams efficiently.',
     fullDesc:
       'End-to-end sourcing, initial screening, and coordinated multi-location interview scheduling when you are scaling stores, plants, or regional teams.',
     iconName: 'layers',
   },
   {
-    id: 'specialised-industry-recruitment',
-    title: 'Specialised Industry Recruitment',
-    shortDesc:
-      'Connecting businesses with professionals who possess relevant industry knowledge and technical expertise.',
+    id: 'talent-mapping-shortlisting',
+    title: 'Talent Screening & Shortlisting',
+    shortDesc: 'Get the best fit, faster.',
     fullDesc:
-      'Domain-deep hiring verticals—led by our flagship Optical & Eyewear division—where terminology, clinical credentials, and product knowledge matter.',
-    iconName: 'glasses',
+      'Structured evaluation of candidate capabilities, compensation alignment, and cultural fit before any profile reaches your hiring desk.',
+    iconName: 'target',
   },
   {
     id: 'sales-retail-recruitment',
     title: 'Sales & Retail Recruitment',
-    shortDesc:
-      'Hiring sales executives, store managers, business development professionals and retail specialists.',
+    shortDesc: 'Customer-facing and commercial specialists.',
     fullDesc:
       'From store-level customer-facing specialists to area, zonal, and national sales leaders who understand revenue targets and customer experience.',
     iconName: 'trending-up',
   },
+];
+
+export const SIMPLE_PROCESS_STEPS = [
   {
-    id: 'talent-mapping-shortlisting',
-    title: 'Talent Mapping & Shortlisting',
-    shortDesc:
-      'Identifying suitable talent pools, evaluating candidates and presenting relevant profiles to employers.',
-    fullDesc:
-      'Structured evaluation of candidate capabilities, compensation alignment, and cultural fit before any profile reaches your hiring desk.',
-    iconName: 'target',
+    num: '1',
+    title: 'Share Your Hiring Needs',
+    detail: 'Tell us your role requirements, experience, and budget.',
+  },
+  {
+    num: '2',
+    title: 'We Source Top Talent',
+    detail: 'We tap targeted networks and screen candidates thoroughly.',
+  },
+  {
+    num: '3',
+    title: 'You Shortlist the Best Fit',
+    detail: 'Review curated, relevant profiles matched to your team.',
+  },
+  {
+    num: '4',
+    title: 'We Help You Hire',
+    detail: 'Smooth interview coordination, selection, and offer support.',
   },
 ];
 
@@ -166,14 +186,15 @@ export const RECRUITMENT_PROCESS_STEPS = [
 export const INDUSTRIES_DATA: IndustryDetail[] = [
   {
     slug: 'optical-eyewear',
-    title: 'Optical & Eyewear Recruitment',
+    title: 'Optical & Eyewear',
     shortTitle: 'Optical & Eyewear',
-    tagline: 'The Right Vision Talent. The Right Business Connection.',
+    tagline: 'Expert Recruitment for the Eyecare & Eyewear Industry',
     badge: 'Flagship Specialisation',
+    image: '/images/industry-optical.png',
     summary:
-      'Dedicated recruitment for optical retailers, eyewear brands, optical manufacturers, lens companies, distributors, and eye-care organisations.',
+      'From optometrists to store managers and lens specialists, we help you build a skilled and dedicated team in the optical industry.',
     overview:
-      'The optical and eye-care industry requires professionals with a unique combination of technical knowledge, product understanding, retail experience, and customer engagement skills. At People Pilot, our specialised optical recruitment division connects independent optical stores, retail chains, lens manufacturers, and eye-care clinics with qualified professionals who understand the craft.',
+      'The optical and eye-care industry requires professionals with a unique combination of technical knowledge, product understanding, retail experience, and customer engagement skills. At People Pilot, our specialised optical recruitment division connects independent optical stores, retail chains, lens manufacturers, and eye-care clinics with qualified professionals.',
     whoWeHireFor: [
       'Independent optical stores',
       'Large optical retail chains',
@@ -249,10 +270,11 @@ export const INDUSTRIES_DATA: IndustryDetail[] = [
   },
   {
     slug: 'retail-fmcg',
-    title: 'Retail & Consumer Brands (FMCG)',
+    title: 'Retail & FMCG',
     shortTitle: 'Retail & FMCG',
-    tagline: 'Customer-Facing Talent Built for Growth.',
-    badge: 'Multi-Industry Vertical',
+    tagline: 'Customer-Facing Talent Built for Growth',
+    badge: 'Consumer & Retail',
+    image: '/images/industry-retail.png',
     summary:
       'Sales professionals, store managers, retail operations, visual merchandising, and regional business teams for consumer brands.',
     overview:
@@ -291,11 +313,55 @@ export const INDUSTRIES_DATA: IndustryDetail[] = [
     ],
   },
   {
+    slug: 'healthcare',
+    title: 'Healthcare & Eye Care',
+    shortTitle: 'Healthcare',
+    tagline: 'Dependable Clinical & Patient-Care Professionals',
+    badge: 'Clinical & Care',
+    image: '/images/industry-healthcare.png',
+    summary:
+      'Eye hospitals, diagnostic clinics, clinical optometrists, patient-care coordinators, and healthcare operations talent.',
+    overview:
+      'Eye hospitals, diagnostic centres, and specialty clinics rely on qualified clinical professionals and empathetic patient-support staff. We help healthcare organisations identify vetted practitioners and clinic administrators who uphold high standards of care.',
+    whoWeHireFor: [
+      'Eye hospitals and specialty clinics',
+      'Optometry and vision-care centres',
+      'Diagnostic and clinical chains',
+      'Healthcare operations & patient-care teams',
+    ],
+    roleCategories: [
+      {
+        category: 'Clinical & Vision Care',
+        roles: [
+          'Clinical Optometrists',
+          'Senior Refractionists',
+          'Contact Lens & Low-Vision Specialists',
+          'Diagnostic & OT Assistants',
+        ],
+      },
+      {
+        category: 'Clinic Operations & Administration',
+        roles: [
+          'Centre & Clinic Managers',
+          'Patient Care Coordinators',
+          'Front-Desk & Counselling Executives',
+          'Healthcare Quality & Admin Leads',
+        ],
+      },
+    ],
+    highlights: [
+      'Credential-aware screening for clinical qualifications and patient-care empathy',
+      'Support for single clinics as well as multi-branch hospital networks',
+      'Confidential coordination for senior clinical and administrative appointments',
+    ],
+  },
+  {
     slug: 'manufacturing',
-    title: 'Manufacturing & Engineering',
+    title: 'Manufacturing',
     shortTitle: 'Manufacturing',
-    tagline: 'Precision Technical Talent for Modern Operations.',
-    badge: 'Technical & Operations',
+    tagline: 'Precision Technical Talent for Modern Operations',
+    badge: 'Engineering & Labs',
+    image: '/images/industry-manufacturing.png',
     summary:
       'Technical professionals, production teams, quality control, optical labs, operations, and manufacturing leadership.',
     overview:
@@ -334,10 +400,11 @@ export const INDUSTRIES_DATA: IndustryDetail[] = [
   },
   {
     slug: 'corporate-professional',
-    title: 'Corporate, Sales & Professional Services',
-    shortTitle: 'Corporate & Professional',
-    tagline: 'Dependable Functional Leaders Behind Every Growing Brand.',
+    title: 'Corporate & Professional',
+    shortTitle: 'Corporate',
+    tagline: 'Dependable Functional Leaders Behind Every Growing Brand',
     badge: 'Corporate Functions',
+    image: '/images/industry-corporate.png',
     summary:
       'HR, administration, finance, marketing, business development, operations, and customer service across corporate teams.',
     overview:
@@ -376,36 +443,64 @@ export const INDUSTRIES_DATA: IndustryDetail[] = [
   },
 ];
 
-export const WHY_CHOOSE_POINTS = [
+export const SPECIALIST_DOMAIN_CARDS = [
   {
-    title: 'Industry-Focused Expertise',
-    description:
-      'Deep vertical understanding—beginning with specialised optical and eyewear recruitment and extending across retail, manufacturing, and corporate roles.',
+    title: 'Optometry & Clinical Professionals',
+    icon: 'glasses' as const,
+    href: '/industries/optical-eyewear',
   },
   {
-    title: 'Personalised Candidate Screening',
+    title: 'Optical Retail & Store Management',
+    icon: 'store' as const,
+    href: '/industries/optical-eyewear',
+  },
+  {
+    title: 'Lens & Product Specialists',
+    icon: 'circle-dot' as const,
+    href: '/industries/optical-eyewear',
+  },
+  {
+    title: 'Sales & Business Development',
+    icon: 'trending-up' as const,
+    href: '/industries/corporate-professional',
+  },
+  {
+    title: 'Corporate & Leadership',
+    icon: 'briefcase' as const,
+    href: '/industries/corporate-professional',
+  },
+];
+
+export const WHY_CHOOSE_POINTS = [
+  {
+    title: 'Deep Industry Knowledge',
     description:
-      'Every candidate profile is reviewed for practical skills, experience depth, and real-world readiness before shortlisting.',
+      'Specialised understanding of optical retail, clinical optometry, manufacturing, and commercial hiring.',
+  },
+  {
+    title: 'Rigorous Screening Process',
+    description:
+      'Every candidate profile is reviewed for practical skills, experience depth, and real-world readiness.',
+  },
+  {
+    title: 'Long-Term Partnerships',
+    description:
+      'We prioritise retention, cultural alignment, and durable growth for both employers and candidates.',
   },
   {
     title: 'Understanding Employer Requirements',
     description:
-      'We take time to understand your team culture, location needs, and salary budgets rather than relying on keyword matching alone.',
+      'We align closely with your team structure, location preferences, and salary budgets.',
   },
   {
     title: 'Access to Relevant Talent',
     description:
-      'Tap into an active network of registered professionals across clinical optometry, store management, technical labs, sales, and leadership.',
+      'Tap into registered professionals across clinical optometry, retail management, labs, and leadership.',
   },
   {
     title: 'Efficient Hiring Coordination',
     description:
-      'Structured communication, timely follow-ups, and clear status visibility for both employers and candidates.',
-  },
-  {
-    title: 'Long-Term Professional Fit',
-    description:
-      'Our goal goes beyond filling a vacancy—we prioritise retention, mutual growth, and durable career connections.',
+      'Structured communication, timely follow-ups, and clear coordination throughout the offer stage.',
   },
 ];
 
@@ -415,6 +510,8 @@ export const CAREER_INSIGHTS_ARTICLES: CareerInsightArticle[] = [
     category: 'For Employers',
     title: 'How to Hire the Right Optometrist for Your Optical Store',
     readTime: '4 min read',
+    dateLabel: 'Employer Guide',
+    image: '/images/industry-healthcare.png',
     excerpt:
       'Beyond clinical refraction accuracy, discover how communication warmth and product consultation skills drive patient trust and store performance.',
     keyTakeaways: [
@@ -424,12 +521,44 @@ export const CAREER_INSIGHTS_ARTICLES: CareerInsightArticle[] = [
     ],
   },
   {
+    id: 'career-opportunities-optical-industry',
+    category: 'For Candidates',
+    title: 'How to Build a Career in the Optical Industry',
+    readTime: '5 min read',
+    dateLabel: 'Career Guide',
+    image: '/images/industry-optical.png',
+    excerpt:
+      'Explore how professionals grow across clinical optometry, showroom leadership, lens product training, and regional sales management.',
+    keyTakeaways: [
+      'Clinical tracks evolve from Optometrist to Senior/Clinical Optometrist and Technical Training Roles.',
+      'Retail tracks progress from Sales Consultant to Store Manager, Cluster Manager, and Head of Retail.',
+      'B2B brand tracks span Territory Sales, Key Accounts, Category Management, and National Sales.',
+    ],
+  },
+  {
+    id: 'emerging-careers-indian-optical',
+    category: 'Industry Insights',
+    title: 'Optical & Retail Recruitment Trends to Watch',
+    readTime: '5 min read',
+    dateLabel: 'Industry Insight',
+    image: '/images/insights-desk.png',
+    excerpt:
+      'Expanding awareness of eye health and organised eyewear retail across cities is creating diverse roles across clinical, retail, and corporate teams.',
+    keyTakeaways: [
+      'Rising demand for qualified optometrists and diagnostic specialists in organised clinics and showrooms.',
+      'Growing need for regional training managers and lens product specialists supporting multi-city networks.',
+      'Strong demand for omni-channel retail managers fluent in customer experience and digital tools.',
+    ],
+  },
+  {
     id: 'five-things-optical-store-manager',
     category: 'For Employers',
     title: 'Five Things to Check Before Hiring an Optical Store Manager',
     readTime: '5 min read',
+    dateLabel: 'Employer Guide',
+    image: '/images/industry-retail.png',
     excerpt:
-      'Optical showrooms blend clinical care with luxury retail. Here are five practical benchmarks to evaluate store leadership candidates.',
+      'Optical showrooms blend clinical care with retail leadership. Here are five practical benchmarks to evaluate store manager candidates.',
     keyTakeaways: [
       'Experience balancing clinical appointment flow with retail conversion and average order value.',
       'Hands-on inventory control across spectacle frames, sunglasses, and ophthalmic lens orders.',
@@ -443,6 +572,8 @@ export const CAREER_INSIGHTS_ARTICLES: CareerInsightArticle[] = [
     category: 'For Employers',
     title: 'How to Reduce Employee Turnover in Optical Retail',
     readTime: '4 min read',
+    dateLabel: 'Employer Guide',
+    image: '/images/employer-handshake.png',
     excerpt:
       'High showroom attrition disrupts customer trust. Learn how structured onboarding, clear growth paths, and realistic role alignment improve retention.',
     keyTakeaways: [
@@ -456,6 +587,8 @@ export const CAREER_INSIGHTS_ARTICLES: CareerInsightArticle[] = [
     category: 'For Employers',
     title: 'Why Industry-Specific Recruitment Matters',
     readTime: '3 min read',
+    dateLabel: 'Employer Guide',
+    image: '/images/industry-corporate.png',
     excerpt:
       'Generalist hiring often misses nuanced technical credentials and domain vocabulary. Specialist recruiters save hiring managers weeks of screening.',
     keyTakeaways: [
@@ -469,6 +602,8 @@ export const CAREER_INSIGHTS_ARTICLES: CareerInsightArticle[] = [
     category: 'For Candidates',
     title: 'How to Prepare for an Optical Industry Interview',
     readTime: '4 min read',
+    dateLabel: 'Candidate Tips',
+    image: '/images/hero-team.png',
     excerpt:
       'Stand out in clinical, showroom, and field sales interviews by connecting your technical knowledge directly to customer outcomes.',
     keyTakeaways: [
@@ -482,6 +617,8 @@ export const CAREER_INSIGHTS_ARTICLES: CareerInsightArticle[] = [
     category: 'For Candidates',
     title: 'Essential Skills Every Optometrist Should Develop',
     readTime: '4 min read',
+    dateLabel: 'Candidate Tips',
+    image: '/images/industry-healthcare.png',
     excerpt:
       'Modern optical care rewards optometrists who pair diagnostic precision with empathetic patient education and digital dispensing fluency.',
     keyTakeaways: [
@@ -495,6 +632,8 @@ export const CAREER_INSIGHTS_ARTICLES: CareerInsightArticle[] = [
     category: 'For Candidates',
     title: 'How to Build a Strong Resume',
     readTime: '3 min read',
+    dateLabel: 'Resume Guide',
+    image: '/images/insights-desk.png',
     excerpt:
       'Make your CV easy for hiring managers and recruiters to scan by highlighting domain tools, measurable achievements, and current availability.',
     keyTakeaways: [
@@ -504,23 +643,12 @@ export const CAREER_INSIGHTS_ARTICLES: CareerInsightArticle[] = [
     ],
   },
   {
-    id: 'career-opportunities-optical-industry',
-    category: 'For Candidates',
-    title: 'Understanding Career Opportunities in the Optical Industry',
-    readTime: '5 min read',
-    excerpt:
-      'Explore how professionals move across clinical optometry, showroom leadership, lens product training, and regional sales management.',
-    keyTakeaways: [
-      'Clinical tracks evolve from Optometrist to Senior/Clinical Optometrist and Technical Training Roles.',
-      'Retail tracks progress from Sales Consultant to Store Manager, Cluster Manager, and Head of Retail.',
-      'B2B brand tracks span Territory Sales, Key Accounts, Category Management, and National Sales.',
-    ],
-  },
-  {
     id: 'negotiate-salary-professionally',
     category: 'For Candidates',
     title: 'How to Negotiate Your Salary Professionally',
     readTime: '4 min read',
+    dateLabel: 'Career Advice',
+    image: '/images/employer-handshake.png',
     excerpt:
       'Approach compensation conversations with clarity, market awareness, and professionalism so you secure fair growth without friction.',
     keyTakeaways: [
@@ -530,23 +658,12 @@ export const CAREER_INSIGHTS_ARTICLES: CareerInsightArticle[] = [
     ],
   },
   {
-    id: 'emerging-careers-indian-optical',
-    category: 'Industry Insights',
-    title: 'Emerging Career Opportunities in the Indian Optical Industry',
-    readTime: '5 min read',
-    excerpt:
-      'Expanding awareness of eye health and branded eyewear across Tier-1, Tier-2, and Tier-3 cities is creating diverse roles across India.',
-    keyTakeaways: [
-      'Rising demand for qualified optometrists and diagnostic specialists in organised clinics and showrooms.',
-      'Growing need for regional training managers and lens product specialists supporting multi-city networks.',
-      'Strong demand for omni-channel retail managers fluent in customer experience and digital tools.',
-    ],
-  },
-  {
     id: 'growth-organised-optical-retail',
     category: 'Industry Insights',
     title: 'Growth of Organised Optical Retail in India',
     readTime: '4 min read',
+    dateLabel: 'Industry Insight',
+    image: '/images/industry-retail.png',
     excerpt:
       'As organised retail chains expand alongside independent boutiques, structured hiring and leadership pipelines are becoming a key differentiator.',
     keyTakeaways: [
@@ -560,6 +677,8 @@ export const CAREER_INSIGHTS_ARTICLES: CareerInsightArticle[] = [
     category: 'Industry Insights',
     title: 'Career Opportunities in Ophthalmic Lens Manufacturing',
     readTime: '4 min read',
+    dateLabel: 'Industry Insight',
+    image: '/images/industry-manufacturing.png',
     excerpt:
       'Behind every prescription pair lies precision surfacing, AR coating, quality assurance, and technical customer support.',
     keyTakeaways: [

@@ -1,92 +1,95 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  Building2,
-  Factory,
-  Glasses,
-  ShoppingBag,
-} from 'lucide-react';
-import { RevealBlock, Tilt3DCard } from '@/components/public/motion-primitives';
-import { INDUSTRIES_DATA } from '@/data/people-pilot-content';
+import { ArrowRight } from 'lucide-react';
+import { IndustriesShowcase } from '@/components/public/industries-showcase';
 
 export const metadata: Metadata = {
-  title: 'Industries We Serve | People Pilot',
+  title: 'Our Industries | People Pilot',
   description:
-    'Specialised Optical & Eyewear recruitment alongside Retail & FMCG, Manufacturing, and Corporate & Professional Services.',
+    'Specialist talent acquisition across Optical & Eyewear, Retail & FMCG, Healthcare, Manufacturing, and Corporate sectors.',
 };
-
-function renderIcon(slug: string) {
-  const cls = 'h-6 w-6';
-  switch (slug) {
-    case 'optical-eyewear':
-      return <Glasses className={cls} aria-hidden="true" />;
-    case 'retail-fmcg':
-      return <ShoppingBag className={cls} aria-hidden="true" />;
-    case 'manufacturing':
-      return <Factory className={cls} aria-hidden="true" />;
-    default:
-      return <Building2 className={cls} aria-hidden="true" />;
-  }
-}
 
 export default function IndustriesIndexPage() {
   return (
-    <div>
-      <section className="border-b border-slate-200 bg-gradient-to-br from-[#0A2259] via-[#0F2F73] to-[#0B2866] py-16 text-white lg:py-20">
+    <div className="bg-white">
+      {/* Split Hero with 4-Photo Collage */}
+      <section className="bg-gradient-to-br from-[#F4F8FF] via-white to-[#EAF2FF] py-14 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-sky-300">
-            Industries We Serve
-          </p>
-          <h1 className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-5xl">
-            Understanding Industries. Finding the Right Talent.
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-blue-100 sm:text-lg">
-            Different industries need different skills. Our recruitment approach
-            focuses on understanding the requirements, terminology, job
-            functions, and professional capabilities of each sector we serve.
-          </p>
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <span className="inline-block rounded-full bg-blue-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#0095EB]">
+                Our Industries
+              </span>
+              <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-[#08255A] sm:text-5xl">
+                Specialist Talent Across{' '}
+                <span className="text-[#0095EB]">Key Industries.</span>
+              </h1>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                With deep industry knowledge, we deliver skilled professionals
+                across optical, retail, healthcare, manufacturing, and corporate
+                sectors.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 lg:col-span-6">
+              {[
+                {
+                  src: '/images/industry-optical.png',
+                  alt: 'Optical & Eyewear',
+                },
+                {
+                  src: '/images/industry-retail.png',
+                  alt: 'Retail & FMCG',
+                },
+                {
+                  src: '/images/industry-manufacturing.png',
+                  alt: 'Manufacturing & Labs',
+                },
+                {
+                  src: '/images/industry-corporate.png',
+                  alt: 'Corporate & Leadership',
+                },
+              ].map((img) => (
+                <div
+                  key={img.src}
+                  className="relative aspect-[16/10] overflow-hidden rounded-2xl border-2 border-white shadow-md"
+                >
+                  <Image
+                    src={img.src}
+                    alt={img.alt}
+                    fill
+                    sizes="280px"
+                    className="object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="bg-slate-50 py-16">
+      <section className="py-14 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-6 md:grid-cols-2">
-            {INDUSTRIES_DATA.map((ind, idx) => (
-              <RevealBlock key={ind.slug} delay={idx * 0.05}>
-                <Tilt3DCard className="flex flex-col justify-between p-8">
-                  <div>
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#0095EB]">
-                        {renderIcon(ind.slug)}
-                      </div>
-                      <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#0095EB]">
-                        {ind.badge}
-                      </span>
-                    </div>
-                    <h2 className="mt-5 text-2xl font-bold text-[#0A2259]">
-                      {ind.title}
-                    </h2>
-                    <p className="mt-1 text-sm font-medium text-[#0095EB]">
-                      {ind.tagline}
-                    </p>
-                    <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                      {ind.overview}
-                    </p>
-                  </div>
+          <IndustriesShowcase />
 
-                  <div className="mt-6 border-t border-slate-100 pt-5">
-                    <Link
-                      href={`/industries/${ind.slug}`}
-                      className="inline-flex items-center gap-2 text-sm font-semibold text-[#0A2259] hover:text-[#0095EB]"
-                    >
-                      <span>Explore {ind.shortTitle} Recruitment</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </Tilt3DCard>
-              </RevealBlock>
-            ))}
+          {/* Dark Navy CTA */}
+          <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-[#08255A] p-8 text-white shadow-xl">
+            <div>
+              <h3 className="text-2xl font-bold">
+                Find the Right Talent in Your Industry
+              </h3>
+              <p className="mt-1 text-sm text-blue-100">
+                Partner with People Pilot for industry-focused recruitment.
+              </p>
+            </div>
+            <Link
+              href="/register?role=employer"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-[#08255A] hover:bg-blue-50"
+            >
+              <span>Hire Talent</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>

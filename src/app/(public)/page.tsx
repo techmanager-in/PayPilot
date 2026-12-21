@@ -2,567 +2,450 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
-  BookOpen,
-  Building2,
+  Award,
+  Briefcase,
   CheckCircle2,
-  Crown,
-  Factory,
+  CircleDot,
+  Compass,
   Glasses,
-  Layers,
-  ShoppingBag,
-  Target,
+  Network,
+  Rocket,
+  Settings,
+  Store,
   TrendingUp,
-  UserCheck,
+  Users,
 } from 'lucide-react';
+import BackgroundPaths from '@/components/public/background-paths';
 import {
-  AnimatedIndustryPill,
-  HeroOpticalShowcase3D,
-  InteractiveProcessTimeline,
+  IndustryCarousel,
   RevealBlock,
   Tilt3DCard,
 } from '@/components/public/motion-primitives';
 import {
   CAREER_INSIGHTS_ARTICLES,
-  CORE_SERVICES,
   INDUSTRIES_DATA,
-  LEADERSHIP_TEAM,
-  RECRUITMENT_PROCESS_STEPS,
-  WHY_CHOOSE_POINTS,
-  type CoreServiceItem,
+  SIMPLE_PROCESS_STEPS,
+  SPECIALIST_DOMAIN_CARDS,
 } from '@/data/people-pilot-content';
 
-function renderServiceIcon(name: CoreServiceItem['iconName']) {
-  const cls = 'h-5 w-5';
-  switch (name) {
-    case 'user-check':
-      return <UserCheck className={cls} aria-hidden="true" />;
-    case 'crown':
-      return <Crown className={cls} aria-hidden="true" />;
-    case 'layers':
-      return <Layers className={cls} aria-hidden="true" />;
+function renderDomainIcon(
+  icon: (typeof SPECIALIST_DOMAIN_CARDS)[number]['icon']
+) {
+  const cls = 'h-6 w-6 text-[#0095EB]';
+  switch (icon) {
     case 'glasses':
       return <Glasses className={cls} aria-hidden="true" />;
+    case 'store':
+      return <Store className={cls} aria-hidden="true" />;
+    case 'circle-dot':
+      return <CircleDot className={cls} aria-hidden="true" />;
     case 'trending-up':
       return <TrendingUp className={cls} aria-hidden="true" />;
-    case 'target':
-      return <Target className={cls} aria-hidden="true" />;
-  }
-}
-
-function renderIndustryIcon(slug: string) {
-  const cls = 'h-6 w-6';
-  switch (slug) {
-    case 'optical-eyewear':
-      return <Glasses className={cls} aria-hidden="true" />;
-    case 'retail-fmcg':
-      return <ShoppingBag className={cls} aria-hidden="true" />;
-    case 'manufacturing':
-      return <Factory className={cls} aria-hidden="true" />;
-    default:
-      return <Building2 className={cls} aria-hidden="true" />;
+    case 'briefcase':
+      return <Briefcase className={cls} aria-hidden="true" />;
   }
 }
 
 export default function LandingPage() {
-  const director = LEADERSHIP_TEAM[0];
-  const featuredInsights = CAREER_INSIGHTS_ARTICLES.slice(0, 3);
+  const latestInsights = CAREER_INSIGHTS_ARTICLES.slice(0, 3);
 
   return (
-    <div>
-      {/* 1. Hero Section */}
-      <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-br from-white via-sky-50/60 to-blue-100/50">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-sky-200/40 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-blue-200/30 blur-3xl"
-        />
+    <div className="bg-white">
+      {/* 1. Centered Michael Page-Inspired Clean Hero with Kokonut UI BackgroundPaths */}
+      <section className="relative overflow-hidden border-b border-slate-100 bg-white">
+        <BackgroundPaths
+          count={42}
+          spread={1}
+          angle={-8}
+          speed={1}
+          interactive
+          className="min-h-[580px] bg-white pb-16 pt-20 text-[#1D6CE0] dark:bg-white dark:text-[#1D6CE0] sm:pb-20 sm:pt-24 lg:pb-24 lg:pt-28"
+        >
+          <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+          <h1 className="text-4xl font-black tracking-tight text-[#08255A] sm:text-6xl lg:text-[4.25rem] lg:leading-[1.06]">
+            We connect talent that{' '}
+            <span className="text-[#0095EB]">makes a difference</span>
+          </h1>
 
-        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <AnimatedIndustryPill />
+          <p className="mx-auto mt-5 max-w-2xl text-base font-normal leading-relaxed text-slate-600 sm:text-xl">
+            People Pilot. The specialist recruitment agency connecting you to
+            what&apos;s next.
+          </p>
 
-              <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-[#0A2259] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.1]">
-                The Right People.{' '}
-                <span className="text-[#0095EB]">The Right Opportunities.</span>{' '}
-                The Right Growth.
-              </h1>
-
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                At People Pilot, we believe that great businesses are built by
-                great people. We help organisations discover, attract, and hire
-                the right talent while connecting professionals with
-                opportunities that match their skills, ambitions, and career
-                goals.
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                <Link
-                  href="/for-employers"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0A2259] px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-blue-950/15 transition-colors hover:bg-[#143782]"
-                >
-                  <span>Hire Talent</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/register?role=employee"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#0095EB] bg-white px-6 py-3.5 text-sm font-semibold text-[#0A2259] shadow-xs transition-colors hover:bg-blue-50"
-                >
-                  <span>Submit Your CV</span>
-                </Link>
-                <Link
-                  href="/for-candidates"
-                  className="inline-flex items-center gap-1.5 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-white/80 hover:text-[#0A2259]"
-                >
-                  <span>Explore Opportunities</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5">
-              <Link
-                href="/industries/optical-eyewear"
-                className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-[#0095EB]"
-              >
-                <HeroOpticalShowcase3D />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Who We Are */}
-      <section className="border-b border-slate-200 bg-white py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock className="grid items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0095EB]">
-                Who We Are
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0A2259] sm:text-4xl">
-                People Make Businesses. We Make the Right Connections.
-              </h2>
-            </div>
-            <div className="lg:col-span-7">
-              <p className="text-base leading-relaxed text-slate-600">
-                People Pilot is a recruitment and talent acquisition company
-                committed to connecting businesses with the people who drive
-                success. We understand that recruitment is not just about
-                filling vacancies—it is about understanding business
-                requirements, identifying the right skills, evaluating
-                professional capabilities, and finding the right cultural fit.
-              </p>
-              <p className="mt-4 text-base leading-relaxed text-slate-600">
-                With an industry-focused approach and a people-first philosophy,
-                we help businesses build stronger teams and professionals find
-                meaningful careers.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-4">
-                <Link
-                  href="/about"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0095EB] hover:text-[#0A2259]"
-                >
-                  <span>Read About Our Approach</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          </RevealBlock>
-        </div>
-      </section>
-
-      {/* 3. Our Core Services */}
-      <section className="border-b border-slate-200 bg-slate-50 py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0095EB]">
-                Our Core Services
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0A2259]">
-                Recruitment Solutions Designed Around Your Business
-              </h2>
-            </div>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
             <Link
-              href="/services"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0A2259] hover:text-[#0095EB]"
+              href="/register?role=employee"
+              className="inline-flex min-w-[200px] items-center justify-center rounded-full bg-[#1D6CE0] px-8 py-4 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5 hover:bg-[#08255A]"
             >
-              <span>View All Services</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              I want to find a job
             </Link>
+            <Link
+              href="/register?role=employer"
+              className="inline-flex min-w-[200px] items-center justify-center rounded-full bg-[#1D6CE0] px-8 py-4 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5 hover:bg-[#08255A]"
+            >
+              I want to hire talent
+            </Link>
+          </div>
+
+          {/* Subtle 4-Pillar Trust Strip */}
+          <div className="mx-auto mt-14 grid max-w-4xl gap-4 rounded-2xl border border-blue-100/80 bg-[#F8FBFF]/90 p-4 text-left shadow-xs backdrop-blur-xs sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                icon: Compass,
+                title: 'Industry Expertise',
+                sub: 'Optical, Retail & Corporate',
+              },
+              {
+                icon: Award,
+                title: 'Personalised Screening',
+                sub: 'Verified Role Fit',
+              },
+              {
+                icon: Network,
+                title: 'Specialist Networks',
+                sub: 'Relevant Talent Pools',
+              },
+              {
+                icon: Settings,
+                title: 'Long-Term Focus',
+                sub: 'Hire • Build • Grow',
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="flex items-center gap-3 rounded-xl px-2 py-1"
+                >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#0095EB] shadow-2xs ring-1 ring-blue-100">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-[#08255A]">
+                      {item.title}
+                    </p>
+                    <p className="text-[11px] text-slate-500">{item.sub}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        </BackgroundPaths>
+      </section>
+
+      {/* 2. OUR INDUSTRIES — Specialised Hiring Across Key Industries */}
+      <section className="py-14 lg:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <RevealBlock>
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#0095EB]">
+                Our Industries
+              </span>
+              <span
+                aria-hidden="true"
+                className="h-px flex-1 bg-slate-200"
+              />
+            </div>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#08255A] sm:text-3xl">
+              Specialised Hiring Across Key Industries
+            </h2>
           </RevealBlock>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {CORE_SERVICES.map((service, idx) => (
-              <RevealBlock key={service.id} delay={idx * 0.04}>
-                <Tilt3DCard className="p-6">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#0095EB]">
-                    {renderServiceIcon(service.iconName)}
-                  </div>
-                  <h3 className="mt-4 text-lg font-bold text-[#0A2259]">
-                    {service.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    {service.shortDesc}
-                  </p>
-                </Tilt3DCard>
-              </RevealBlock>
-            ))}
+          <div className="mt-7">
+            <IndustryCarousel items={INDUSTRIES_DATA} />
           </div>
         </div>
       </section>
 
-      {/* 4. Industries We Serve + Flagship Optical Feature */}
-      <section className="border-b border-slate-200 bg-white py-16 lg:py-20">
+      {/* 3. Dual Split Feature Cards (For Employers & For Candidates) */}
+      <section className="pb-14 lg:pb-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock className="text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0095EB]">
-              Industries We Serve
-            </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0A2259]">
-              Specialised Talent. Multiple Industries. One Recruitment Partner.
-            </h2>
-            <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-600 sm:text-base">
-              Our journey begins with specialised optical recruitment, with a
-              broader vision to serve businesses across industries.
-            </p>
-          </RevealBlock>
-
-          {/* Dedicated Optical & Eyewear Flagship Banner */}
-          <RevealBlock className="mt-10">
-            <div className="grid items-center gap-8 rounded-3xl border border-blue-200 bg-gradient-to-r from-[#0A2259] via-[#103178] to-[#0B2866] p-8 text-white shadow-xl lg:grid-cols-12 lg:p-10">
-              <div className="lg:col-span-8">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-400/20 px-3 py-1 text-xs font-semibold text-sky-200 ring-1 ring-sky-300/30">
-                  <Glasses className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Flagship Specialisation</span>
-                </span>
-                <h3 className="mt-4 text-2xl font-bold sm:text-3xl">
-                  Optical &amp; Eyewear Recruitment Division
-                </h3>
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-base">
-                  Connecting independent optical stores, retail chains, eyewear
-                  brands, ophthalmic lens manufacturers, laboratories,
-                  distributors, and eye-care clinics with qualified
-                  optometrists, store managers, lens specialists, and leadership
-                  talent.
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Link
-                    href="/industries/optical-eyewear"
-                    className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-[#0A2259] hover:bg-blue-50"
-                  >
-                    <span>Explore Optical Recruitment</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href="/for-employers"
-                    className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/20"
-                  >
-                    <span>Hire Optical Talent</span>
-                  </Link>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 lg:col-span-4">
-                {[
-                  'Optometry & Clinical',
-                  'Optical Retail Stores',
-                  'Lens & Lab Experts',
-                  'Sales & Leadership',
-                ].map((tag) => (
-                  <div
-                    key={tag}
-                    className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-3 text-xs font-semibold text-sky-100"
-                  >
-                    {tag}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </RevealBlock>
-
-          {/* 4 Main Industries Grid */}
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {INDUSTRIES_DATA.map((industry, idx) => (
-              <RevealBlock key={industry.slug} delay={idx * 0.05}>
-                <Tilt3DCard className="flex flex-col justify-between p-6">
-                  <div>
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#0095EB]">
-                      {renderIndustryIcon(industry.slug)}
-                    </div>
-                    <p className="mt-4 text-[11px] font-semibold uppercase tracking-wider text-[#0095EB]">
-                      {industry.badge}
+          <div className="grid gap-6 lg:grid-cols-2">
+            {/* Left Card: For Employers */}
+            <RevealBlock>
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#08255A] via-[#0B2E6F] to-[#114094] text-white shadow-xl shadow-blue-950/15">
+                <div className="grid min-h-[260px] items-center sm:grid-cols-12">
+                  <div className="relative z-10 p-7 sm:col-span-7 sm:p-8">
+                    <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-sky-200">
+                      For Employers
+                    </span>
+                    <h2 className="mt-3 text-2xl font-bold leading-snug">
+                      Build Your Team With the Right Talent
+                    </h2>
+                    <p className="mt-2 text-sm text-blue-100">
+                      Find skilled professionals who can help your business
+                      grow.
                     </p>
-                    <h3 className="mt-1 text-lg font-bold text-[#0A2259]">
-                      {industry.shortTitle}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                      {industry.summary}
-                    </p>
-                  </div>
-                  <div className="mt-5 border-t border-slate-100 pt-4">
                     <Link
-                      href={`/industries/${industry.slug}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0095EB] hover:text-[#0A2259]"
+                      href="/register?role=employer"
+                      className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#08255A] shadow-sm transition-colors hover:bg-blue-50"
                     >
-                      <span>Explore Vertical</span>
+                      <span>Submit Hiring Requirement</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                   </div>
-                </Tilt3DCard>
-              </RevealBlock>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Interactive Recruitment Process */}
-      <section className="border-b border-slate-200 bg-slate-50 py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock className="mb-8">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0095EB]">
-              How We Deliver
-            </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0A2259]">
-              Our Structured 7-Stage Recruitment Process
-            </h2>
-          </RevealBlock>
-          <InteractiveProcessTimeline steps={RECRUITMENT_PROCESS_STEPS} />
-        </div>
-      </section>
-
-      {/* 6. Why Choose People Pilot */}
-      <section className="border-b border-slate-200 bg-white py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock className="text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0095EB]">
-              Why People Pilot
-            </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0A2259]">
-              A Partner Focused on Quality, Context, and Long-Term Fit
-            </h2>
-          </RevealBlock>
-
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {WHY_CHOOSE_POINTS.map((point, idx) => (
-              <RevealBlock key={point.title} delay={idx * 0.04}>
-                <div className="h-full rounded-2xl border border-slate-200 bg-slate-50/70 p-6">
-                  <div className="flex items-center gap-2.5">
-                    <CheckCircle2
-                      className="h-5 w-5 shrink-0 text-[#0095EB]"
-                      aria-hidden="true"
-                    />
-                    <h3 className="text-base font-bold text-[#0A2259]">
-                      {point.title}
-                    </h3>
-                  </div>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                    {point.description}
-                  </p>
-                </div>
-              </RevealBlock>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Meet Our Leadership */}
-      <section className="border-b border-slate-200 bg-gradient-to-b from-slate-50 to-white py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0095EB]">
-                Meet Our Leadership
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0A2259]">
-                Leadership That Understands People and Business
-              </h2>
-            </div>
-            <Link
-              href="/about#leadership"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0A2259] hover:text-[#0095EB]"
-            >
-              <span>About Us &amp; Leadership</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </RevealBlock>
-
-          <RevealBlock>
-            <Tilt3DCard className="overflow-hidden border-blue-100">
-              <div className="grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-12">
-                <div className="lg:col-span-4">
-                  <div className="relative mx-auto aspect-square max-w-[300px] overflow-hidden rounded-2xl border-4 border-blue-50 bg-slate-900 shadow-lg">
+                  <div className="relative hidden h-full min-h-[240px] sm:col-span-5 sm:block">
                     <Image
-                      src={director.photo}
-                      alt={director.name}
+                      src="/images/employer-handshake.png"
+                      alt="Business handshake for employer recruitment partnerships"
                       fill
-                      sizes="(max-width: 1024px) 300px, 340px"
-                      className="object-cover object-top"
+                      sizes="280px"
+                      className="object-cover object-center opacity-90"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-r from-[#0B2E6F] via-[#0B2E6F]/40 to-transparent"
                     />
                   </div>
                 </div>
-                <div className="lg:col-span-8">
-                  <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#0095EB]">
-                    {director.role}
-                  </span>
-                  <h3 className="mt-3 text-2xl font-bold text-[#0A2259] sm:text-3xl">
-                    {director.name}
-                  </h3>
-                  <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-                    {director.bio.map((paragraph) => (
-                      <p key={paragraph}>{paragraph}</p>
-                    ))}
-                  </div>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {director.expertise.map((area) => (
-                      <span
-                        key={area}
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-[#0A2259]"
-                      >
-                        {area}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </Tilt3DCard>
-          </RevealBlock>
-        </div>
-      </section>
-
-      {/* 8. Dual Employer & Candidate CTA Panels */}
-      <section className="border-b border-slate-200 bg-white py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-6 lg:grid-cols-2">
-            <RevealBlock>
-              <div className="flex h-full flex-col justify-between rounded-2xl bg-[#0A2259] p-8 text-white shadow-lg">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-300">
-                    For Employers
-                  </p>
-                  <h2 className="mt-2 text-2xl font-bold">
-                    Looking for the Right People to Grow Your Business?
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-blue-100">
-                    Let us understand your hiring requirements and connect you
-                    with professionals who can make a difference.
-                  </p>
-                </div>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <Link
-                    href="/register?role=employer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-[#0A2259] hover:bg-blue-50"
-                  >
-                    <span>Partner With Us</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href="/for-employers"
-                    className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
-                  >
-                    <span>Employer Guide</span>
-                  </Link>
-                </div>
               </div>
             </RevealBlock>
 
-            <RevealBlock delay={0.06}>
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-blue-200 bg-gradient-to-br from-sky-50 to-blue-50 p-8 text-[#0A2259] shadow-xs">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0095EB]">
-                    For Candidates
-                  </p>
-                  <h2 className="mt-2 text-2xl font-bold">
-                    Your Next Career Opportunity Starts Here.
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                    Explore opportunities, share your professional profile, and
-                    let our recruitment team help you discover your next career
-                    move.
-                  </p>
-                </div>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <Link
-                    href="/register?role=employee"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#0095EB] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0284c7]"
-                  >
-                    <span>Submit Your CV</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href="/for-candidates"
-                    className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-5 py-2.5 text-sm font-semibold text-[#0A2259] hover:bg-blue-50"
-                  >
-                    <span>Candidate Guide</span>
-                  </Link>
-                </div>
-              </div>
-            </RevealBlock>
-          </div>
-        </div>
-      </section>
-
-      {/* 9. Career Insights Preview */}
-      <section className="bg-slate-50 py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0095EB]">
-                Career Insights
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0A2259]">
-                Knowledge That Moves Careers Forward
-              </h2>
-            </div>
-            <Link
-              href="/career-insights"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0A2259] hover:text-[#0095EB]"
-            >
-              <span>All Insights</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </RevealBlock>
-
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {featuredInsights.map((article, idx) => (
-              <RevealBlock key={article.id} delay={idx * 0.05}>
-                <Tilt3DCard className="flex flex-col justify-between p-6">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="rounded-full bg-blue-50 px-2.5 py-1 font-semibold text-[#0095EB]">
-                        {article.category}
-                      </span>
-                      <span className="text-slate-400">{article.readTime}</span>
-                    </div>
-                    <h3 className="mt-4 text-base font-bold text-[#0A2259]">
-                      {article.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                      {article.excerpt}
+            {/* Right Card: For Candidates */}
+            <RevealBlock delay={0.05}>
+              <div className="relative overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-[#EAF2FF] via-[#F2F7FF] to-[#DFECFF] text-[#08255A] shadow-sm">
+                <div className="grid min-h-[260px] items-center sm:grid-cols-12">
+                  <div className="relative z-10 p-7 sm:col-span-7 sm:p-8">
+                    <span className="inline-block rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#0095EB] shadow-2xs">
+                      For Candidates
+                    </span>
+                    <h2 className="mt-3 text-2xl font-bold leading-snug">
+                      Your Next Career Opportunity Awaits
+                    </h2>
+                    <p className="mt-2 text-sm text-slate-600">
+                      Explore exciting career opportunities across top
+                      industries.
                     </p>
-                  </div>
-                  <div className="mt-5 border-t border-slate-100 pt-4">
                     <Link
-                      href={`/career-insights?article=${article.id}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0095EB] hover:text-[#0A2259]"
+                      href="/register?role=employee"
+                      className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#08255A] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#10347A]"
                     >
-                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Read Insight</span>
+                      <span>Submit Your CV</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                   </div>
-                </Tilt3DCard>
+                  <div className="relative hidden h-full min-h-[240px] sm:col-span-5 sm:block">
+                    <Image
+                      src="/images/hero-team.png"
+                      alt="Confident candidate advancing their career"
+                      fill
+                      sizes="280px"
+                      className="object-cover object-top"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-r from-[#EEF4FF] via-[#EEF4FF]/35 to-transparent"
+                    />
+                  </div>
+                </div>
+              </div>
+            </RevealBlock>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. SPECIALIST ROLES — Roles We Recruit Across Multiple Domains */}
+      <section className="py-12 lg:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <RevealBlock>
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#0095EB]">
+                Specialist Roles
+              </span>
+              <span
+                aria-hidden="true"
+                className="h-px flex-1 bg-slate-200"
+              />
+            </div>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#08255A] sm:text-3xl">
+              Roles We Recruit Across Multiple Domains
+            </h2>
+          </RevealBlock>
+
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {SPECIALIST_DOMAIN_CARDS.map((card, idx) => (
+              <RevealBlock key={card.title} delay={idx * 0.04}>
+                <Link href={card.href} className="block h-full">
+                  <Tilt3DCard className="flex flex-col items-center justify-center bg-[#F8FBFF] p-6 text-center hover:border-[#0095EB]/50">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-blue-100">
+                      {renderDomainIcon(card.icon)}
+                    </div>
+                    <h3 className="mt-4 text-sm font-bold text-[#08255A]">
+                      {card.title}
+                    </h3>
+                  </Tilt3DCard>
+                </Link>
               </RevealBlock>
             ))}
           </div>
+        </div>
+      </section>
 
-          <p className="mt-12 text-center text-sm font-semibold text-[#0A2259]">
-            Great People Build Great Businesses. Let&apos;s Build Something Great
-            Together.
-          </p>
+      {/* 5. OUR PROCESS + Right Dark CTA Card */}
+      <section className="py-12 lg:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <RevealBlock>
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#0095EB]">
+                Our Process
+              </span>
+              <span
+                aria-hidden="true"
+                className="h-px flex-1 bg-slate-200"
+              />
+            </div>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#08255A] sm:text-3xl">
+              A Simple &amp; Transparent Hiring Process
+            </h2>
+          </RevealBlock>
+
+          <div className="mt-7 grid gap-6 lg:grid-cols-12">
+            <RevealBlock className="lg:col-span-8">
+              <div className="grid h-full gap-4 rounded-3xl border border-blue-100 bg-[#F8FBFF] p-6 sm:grid-cols-2 lg:grid-cols-4">
+                {SIMPLE_PROCESS_STEPS.map((item, idx) => (
+                  <div
+                    key={item.num}
+                    className="relative flex flex-col items-center rounded-2xl bg-white p-5 text-center shadow-2xs ring-1 ring-slate-100"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#08255A] text-sm font-bold text-white shadow-sm">
+                      {item.num}
+                    </span>
+                    <h3 className="mt-3.5 text-sm font-bold text-[#08255A]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                      {item.detail}
+                    </p>
+                    {idx < SIMPLE_PROCESS_STEPS.length - 1 && (
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="mt-3 h-4 w-4 text-[#0095EB] lg:hidden"
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </RevealBlock>
+
+            <RevealBlock delay={0.05} className="lg:col-span-4">
+              <div className="flex h-full flex-col justify-between rounded-3xl bg-[#08255A] p-7 text-white shadow-xl shadow-blue-950/15">
+                <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/12 text-sky-300">
+                    <Rocket className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold leading-snug">
+                      Let&apos;s Build Something Great Together
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-blue-100">
+                      Partner with People Pilot for your recruitment needs.
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-6">
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-[#08255A] hover:bg-blue-50"
+                  >
+                    <span>Get in Touch</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            </RevealBlock>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Bottom Split Row — Why People Pilot? + Latest Career Insights */}
+      <section className="pb-16 pt-6 lg:pb-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <RevealBlock className="lg:col-span-4">
+              <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-[#EEF5FF] to-[#E2EEFF] p-7">
+                <div>
+                  <h2 className="text-xl font-extrabold text-[#08255A]">
+                    Why People Pilot?
+                  </h2>
+                  <ul className="mt-5 space-y-3.5">
+                    {[
+                      'Deep Industry Knowledge',
+                      'Rigorous Screening Process',
+                      'Long-Term Partnerships',
+                    ].map((point) => (
+                      <li
+                        key={point}
+                        className="flex items-center gap-2.5 text-sm font-semibold text-[#08255A]"
+                      >
+                        <CheckCircle2
+                          className="h-5 w-5 shrink-0 text-[#0095EB]"
+                          aria-hidden="true"
+                        />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-6 flex items-center justify-between border-t border-blue-200/70 pt-4">
+                  <Link
+                    href="/about"
+                    className="text-xs font-bold text-[#0095EB] hover:text-[#08255A]"
+                  >
+                    About Us &amp; Leadership &rarr;
+                  </Link>
+                  <Users
+                    className="h-8 w-8 text-[#08255A]/25"
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+            </RevealBlock>
+
+            <RevealBlock delay={0.05} className="lg:col-span-8">
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="text-xl font-extrabold text-[#08255A] sm:text-2xl">
+                  Latest Career Insights
+                </h2>
+                <Link
+                  href="/career-insights"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#0095EB] hover:text-[#08255A]"
+                >
+                  <span>View All</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                {latestInsights.map((article) => (
+                  <Link
+                    key={article.id}
+                    href={`/career-insights?article=${article.id}`}
+                    className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#0095EB]/50 hover:shadow-md"
+                  >
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
+                      <Image
+                        src={article.image}
+                        alt={article.title}
+                        fill
+                        sizes="(max-width: 640px) 100vw, 240px"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="p-4">
+                      <h3 className="line-clamp-2 text-sm font-bold text-[#08255A]">
+                        {article.title}
+                      </h3>
+                      <p className="mt-2 text-[11px] font-medium text-slate-500">
+                        {article.dateLabel} &bull; {article.readTime}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </RevealBlock>
+          </div>
         </div>
       </section>
     </div>

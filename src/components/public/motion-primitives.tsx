@@ -1,6 +1,8 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 import {
   AnimatePresence,
   MotionConfig,
@@ -11,6 +13,8 @@ import {
   useSpring,
 } from 'motion/react';
 import {
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   Glasses,
@@ -345,3 +349,124 @@ export function InteractiveProcessTimeline({
     </div>
   );
 }
+
+export function IndustryCarousel({
+  items,
+}: {
+  items: { slug: string; shortTitle: string; image: string }[];
+}) {
+  const scrollerRef = React.useRef<HTMLDivElement>(null);
+
+  const scrollByAmount = (dir: -1 | 1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * 280, behavior: 'smooth' });
+  };
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => scrollByAmount(-1)}
+        aria-label="Scroll industries left"
+        className="absolute -left-3 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-[#08255A] shadow-md transition-colors hover:bg-blue-50 md:inline-flex cursor-pointer"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+      </button>
+
+      <div
+        ref={scrollerRef}
+        className="grid grid-flow-col auto-cols-[72%] gap-4 overflow-x-auto pb-2 snap-x snap-mandatory sm:auto-cols-[44%] md:grid-flow-row md:grid-cols-5 md:overflow-visible md:pb-0"
+      >
+        {items.map((ind) => (
+          <Link
+            key={ind.slug}
+            href={`/industries/${ind.slug}`}
+            className="group snap-start overflow-hidden rounded-2xl border border-blue-100/90 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#0095EB]/50 hover:shadow-lg hover:shadow-blue-950/10"
+          >
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
+              <Image
+                src={ind.image}
+                alt={ind.shortTitle}
+                fill
+                sizes="(max-width: 768px) 260px, 240px"
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+            <div className="flex items-center justify-between px-4 py-3">
+              <span className="text-sm font-bold text-[#08255A]">
+                {ind.shortTitle}
+              </span>
+              <ArrowRight
+                className="h-4 w-4 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#0095EB]"
+                aria-hidden="true"
+              />
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => scrollByAmount(1)}
+        aria-label="Scroll industries right"
+        className="absolute -right-3 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-[#08255A] shadow-md transition-colors hover:bg-blue-50 md:inline-flex cursor-pointer"
+      >
+        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+const HERO_DOTS = [
+  { left: '22%', top: '72%', size: 8, delay: 0, color: 'bg-[#0095EB]/70' },
+  { left: '29%', top: '58%', size: 5, delay: 0.4, color: 'bg-[#1D6CE0]/60' },
+  { left: '34%', top: '84%', size: 6, delay: 0.8, color: 'bg-[#4F46E5]/55' },
+  { left: '41%', top: '48%', size: 5, delay: 0.2, color: 'bg-[#0095EB]/55' },
+  { left: '48%', top: '88%', size: 7, delay: 0.6, color: 'bg-[#1D6CE0]/70' },
+  { left: '54%', top: '54%', size: 11, delay: 0.1, color: 'bg-[#2563EB]/75' },
+  { left: '60%', top: '78%', size: 6, delay: 0.5, color: 'bg-[#0095EB]/65' },
+  { left: '66%', top: '62%', size: 8, delay: 0.9, color: 'bg-[#4F46E5]/60' },
+  { left: '73%', top: '74%', size: 5, delay: 0.3, color: 'bg-[#1D6CE0]/60' },
+  { left: '78%', top: '86%', size: 7, delay: 0.7, color: 'bg-[#0095EB]/55' },
+];
+
+export function HeroFloatingDots() {
+  const prefersReduced = useReducedMotion();
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 bottom-0 top-28 overflow-hidden"
+    >
+      {HERO_DOTS.map((dot, idx) => (
+        <motion.span
+          key={idx}
+          style={{
+            left: dot.left,
+            top: dot.top,
+            width: dot.size,
+            height: dot.size,
+          }}
+          animate={
+            prefersReduced
+              ? undefined
+              : {
+                  y: [0, -10, 0],
+                  opacity: [0.65, 1, 0.65],
+                }
+          }
+          transition={{
+            duration: 4 + (idx % 3),
+            delay: dot.delay,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+          className={cn('absolute rounded-full', dot.color)}
+        />
+      ))}
+    </div>
+  );
+}
+
+

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight, CheckCircle2, Glasses } from 'lucide-react';
@@ -40,44 +41,63 @@ export default async function IndustryDetailPage({
   const isOptical = industry.slug === 'optical-eyewear';
 
   return (
-    <div>
-      {/* Hero */}
-      <section className="border-b border-slate-200 bg-gradient-to-br from-[#0A2259] via-[#0F2F73] to-[#0B2866] py-16 text-white lg:py-20">
+    <div className="bg-white">
+      {/* Split Light Hero */}
+      <section className="bg-gradient-to-br from-[#F4F8FF] via-white to-[#EAF2FF] py-14 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 rounded-full bg-sky-400/20 px-3.5 py-1 text-xs font-semibold text-sky-200 ring-1 ring-sky-300/30">
-            {isOptical && <Glasses className="h-3.5 w-3.5" aria-hidden="true" />}
-            <span>{industry.badge}</span>
-          </div>
-          <h1 className="mt-4 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-5xl">
-            {industry.title}
-          </h1>
-          <p className="mt-3 text-lg font-semibold text-sky-300">
-            {industry.tagline}
-          </p>
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-blue-100">
-            {industry.overview}
-          </p>
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3.5 py-1 text-xs font-bold text-[#0095EB]">
+                {isOptical && (
+                  <Glasses className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>{industry.badge}</span>
+              </div>
+              <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-[#08255A] sm:text-5xl">
+                {industry.title}
+              </h1>
+              <p className="mt-2 text-base font-semibold text-[#0095EB]">
+                {industry.tagline}
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-slate-600">
+                {industry.overview}
+              </p>
 
-          <div className="mt-8 flex flex-wrap gap-3.5">
-            <Link
-              href="/register?role=employer"
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-[#0A2259] hover:bg-blue-50"
-            >
-              <span>
-                {isOptical ? 'Hire Optical Talent' : 'Hire Industry Talent'}
-              </span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/register?role=employee"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-white/20"
-            >
-              <span>
-                {isOptical
-                  ? 'Register as an Optical Candidate'
-                  : 'Submit Your CV'}
-              </span>
-            </Link>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link
+                  href="/register?role=employer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#08255A] px-5 py-3 text-sm font-bold text-white hover:bg-[#10347A]"
+                >
+                  <span>
+                    {isOptical ? 'Hire Optical Talent' : 'Hire Industry Talent'}
+                  </span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/register?role=employee"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-[#08255A] hover:bg-slate-50"
+                >
+                  <span>
+                    {isOptical
+                      ? 'Register as Optical Candidate'
+                      : 'Submit Your CV'}
+                  </span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="relative mx-auto aspect-[16/10] max-w-xl overflow-hidden rounded-3xl border-4 border-white shadow-xl">
+                <Image
+                  src={industry.image}
+                  alt={industry.title}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 560px"
+                  className="object-cover"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { InsightsBrowser } from '@/components/public/insights-browser';
 
 export const metadata: Metadata = {
   title: 'Career Insights & Resources | People Pilot',
   description:
-    'Hiring guides for optical and retail employers, interview preparation tips for candidates, and optical industry insights.',
+    'Industry trends, hiring tips, and career advice from the People Pilot team.',
 };
 
 export default async function CareerInsightsPage({
@@ -15,23 +16,42 @@ export default async function CareerInsightsPage({
   const params = await searchParams;
 
   return (
-    <div>
-      <section className="border-b border-slate-200 bg-gradient-to-br from-[#0A2259] via-[#0F2F73] to-[#0B2866] py-16 text-white lg:py-20">
+    <div className="bg-white">
+      {/* Split Light Hero */}
+      <section className="bg-gradient-to-br from-[#F4F8FF] via-white to-[#EAF2FF] py-14 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-sky-300">
-            Career Insights &amp; Resources
-          </p>
-          <h1 className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-5xl">
-            Knowledge That Moves Careers Forward.
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-blue-100 sm:text-lg">
-            A dedicated resource hub for employers building specialist teams
-            and professionals advancing their careers.
-          </p>
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <span className="inline-block rounded-full bg-blue-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#0095EB]">
+                Career Insights
+              </span>
+              <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-[#08255A] sm:text-5xl">
+                Stay Informed.{' '}
+                <span className="text-[#0095EB]">Stay Ahead.</span>
+              </h1>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                Industry trends, hiring tips, and career advice from the People
+                Pilot team.
+              </p>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="relative mx-auto aspect-[16/10] max-w-xl overflow-hidden rounded-3xl border-4 border-white shadow-xl">
+                <Image
+                  src="/images/insights-desk.png"
+                  alt="Career insights workspace and industry guides"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 560px"
+                  className="object-cover"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="bg-slate-50 py-14">
+      <section className="bg-slate-50/70 py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <InsightsBrowser initialArticleId={params.article} />
         </div>

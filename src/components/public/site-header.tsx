@@ -3,9 +3,21 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronDown,
+  Menu,
+  Search,
+  User,
+  X,
+} from 'lucide-react';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import { cn } from '@/lib/utils/cn';
+
+const SERVICE_SUBITEMS = [
+  { label: 'All Recruitment Services', href: '/services' },
+  { label: 'Our 7-Stage Process', href: '/services#process' },
+];
 
 const INDUSTRY_SUBITEMS = [
   {
@@ -19,6 +31,11 @@ const INDUSTRY_SUBITEMS = [
     note: 'Stores, Merchandising & Field Sales',
   },
   {
+    label: 'Healthcare',
+    href: '/industries/healthcare',
+    note: 'Eye Hospitals & Clinical Care',
+  },
+  {
     label: 'Manufacturing',
     href: '/industries/manufacturing',
     note: 'Production, Labs & Quality Control',
@@ -30,19 +47,6 @@ const INDUSTRY_SUBITEMS = [
   },
 ];
 
-const PRIMARY_LINKS = [
-  { label: 'Home', href: '/' },
-  { label: 'About Us', href: '/about' },
-  { label: 'Our Services', href: '/services' },
-];
-
-const TRAILING_LINKS = [
-  { label: 'For Employers', href: '/for-employers' },
-  { label: 'For Candidates', href: '/for-candidates' },
-  { label: 'Career Insights', href: '/career-insights' },
-  { label: 'Contact Us', href: '/contact' },
-];
-
 export interface SiteHeaderProps {
   dashboardHref: string | null;
 }
@@ -50,27 +54,33 @@ export interface SiteHeaderProps {
 export function SiteHeader({ dashboardHref }: SiteHeaderProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  const [desktopIndustriesOpen, setDesktopIndustriesOpen] =
-    React.useState(false);
+  const [servicesOpen, setServicesOpen] = React.useState(false);
+  const [industriesOpen, setIndustriesOpen] = React.useState(false);
   const [mobileIndustriesOpen, setMobileIndustriesOpen] = React.useState(false);
-  const dropdownRef = React.useRef<HTMLLIElement>(null);
+  const servicesRef = React.useRef<HTMLLIElement>(null);
+  const industriesRef = React.useRef<HTMLLIElement>(null);
 
   React.useEffect(() => {
     setMobileOpen(false);
-    setDesktopIndustriesOpen(false);
+    setServicesOpen(false);
+    setIndustriesOpen(false);
   }, [pathname]);
 
   React.useEffect(() => {
-    if (!desktopIndustriesOpen) return;
+    if (!servicesOpen && !industriesOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setDesktopIndustriesOpen(false);
+      if (e.key === 'Escape') {
+        setServicesOpen(false);
+        setIndustriesOpen(false);
+      }
     };
     const onPointerDown = (e: PointerEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node)
-      ) {
-        setDesktopIndustriesOpen(false);
+      const target = e.target as Node;
+      if (servicesRef.current && !servicesRef.current.contains(target)) {
+        setServicesOpen(false);
+      }
+      if (industriesRef.current && !industriesRef.current.contains(target)) {
+        setIndustriesOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -79,191 +89,296 @@ export function SiteHeader({ dashboardHref }: SiteHeaderProps) {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('pointerdown', onPointerDown);
     };
-  }, [desktopIndustriesOpen]);
+  }, [servicesOpen, industriesOpen]);
 
   const isCurrent = (href: string) =>
     href === '/'
       ? pathname === '/'
       : pathname === href || pathname.startsWith(`${href}/`);
 
+  const isServicesActive = pathname.startsWith('/services');
   const isIndustriesActive = pathname.startsWith('/industries');
+  const isEmployerPath = pathname.startsWith('/for-employers');
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
-      <div className="border-b border-slate-100 bg-[#0A2259] text-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 text-xs sm:px-6 lg:px-8">
-          <p className="truncate font-medium text-blue-100">
-            People Pilot — Specialist Optical &amp; Multi-Industry Recruitment
-          </p>
-          <div className="flex shrink-0 items-center gap-4">
-            <Link
-              href="/industries/optical-eyewear"
-              className="hidden text-sky-300 transition-colors hover:text-white sm:inline"
-            >
-              Optical Division
-            </Link>
-            {dashboardHref ? (
-              <Link
-                href={dashboardHref}
-                className="font-semibold text-white hover:text-sky-200"
-              >
-                Open Dashboard &rarr;
-              </Link>
-            ) : (
-              <Link
-                href="/login"
-                className="font-semibold text-white hover:text-sky-200"
-              >
-                Portal Login &rarr;
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-6">
+          <Link href="/" className="shrink-0">
+            <BrandLogo size="sm" />
+          </Link>
 
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="shrink-0">
-          <BrandLogo size="sm" />
-        </Link>
-
-        <nav aria-label="Primary" className="hidden xl:block">
-          <ul className="flex items-center gap-1 text-[13px] font-medium text-slate-700">
-            {PRIMARY_LINKS.map((item) => {
-              const active = isCurrent(item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'inline-flex items-center rounded-lg px-2.5 py-2 whitespace-nowrap transition-colors',
-                      active
-                        ? 'bg-blue-50 font-semibold text-[#0A2259]'
-                        : 'hover:bg-slate-100 hover:text-[#0A2259]'
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-
-            <li
-              ref={dropdownRef}
-              className="relative"
-              onPointerEnter={(e) => {
-                if (e.pointerType !== 'touch') setDesktopIndustriesOpen(true);
-              }}
-              onPointerLeave={(e) => {
-                if (e.pointerType !== 'touch') setDesktopIndustriesOpen(false);
-              }}
-              onBlur={(e) => {
-                if (
-                  e.relatedTarget &&
-                  !dropdownRef.current?.contains(e.relatedTarget as Node)
-                ) {
-                  setDesktopIndustriesOpen(false);
-                }
-              }}
-            >
-              <button
-                type="button"
-                aria-expanded={desktopIndustriesOpen}
-                aria-controls="desktop-industries-submenu"
-                onClick={() => setDesktopIndustriesOpen((prev) => !prev)}
-                className={cn(
-                  'inline-flex items-center gap-1 rounded-lg px-2.5 py-2 whitespace-nowrap transition-colors cursor-pointer',
-                  isIndustriesActive
-                    ? 'bg-blue-50 font-semibold text-[#0A2259]'
-                    : 'hover:bg-slate-100 hover:text-[#0A2259]'
-                )}
-              >
-                <span>Industries</span>
-                <ChevronDown
-                  aria-hidden="true"
+          <nav aria-label="Primary" className="hidden xl:block">
+            <ul className="flex items-center gap-1 text-[13px] font-medium text-slate-700">
+              <li>
+                <Link
+                  href="/for-candidates"
+                  aria-current={isCurrent('/for-candidates') ? 'page' : undefined}
                   className={cn(
-                    'h-3.5 w-3.5 transition-transform',
-                    desktopIndustriesOpen && 'rotate-180'
+                    'inline-flex items-center rounded-lg px-2.5 py-2 whitespace-nowrap transition-colors',
+                    isCurrent('/for-candidates')
+                      ? 'font-semibold text-[#08255A]'
+                      : 'hover:bg-slate-50 hover:text-[#08255A]'
                   )}
-                />
-              </button>
-
-              {desktopIndustriesOpen && (
-                <div
-                  id="desktop-industries-submenu"
-                  className="absolute left-0 top-full pt-2"
                 >
-                  <ul className="w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10">
-                    {INDUSTRY_SUBITEMS.map((sub) => (
-                      <li key={sub.href}>
-                        <Link
-                          href={sub.href}
-                          aria-current={isCurrent(sub.href) ? 'page' : undefined}
-                          className={cn(
-                            'block rounded-xl px-3 py-2.5 transition-colors',
-                            isCurrent(sub.href)
-                              ? 'bg-blue-50 text-[#0A2259]'
-                              : 'hover:bg-slate-50'
-                          )}
-                        >
-                          <span className="block text-sm font-semibold text-[#0A2259]">
+                  Job Seekers
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  href="/for-employers"
+                  aria-current={isCurrent('/for-employers') ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex items-center rounded-lg px-2.5 py-2 whitespace-nowrap transition-colors',
+                    isCurrent('/for-employers')
+                      ? 'font-semibold text-[#08255A]'
+                      : 'hover:bg-slate-50 hover:text-[#08255A]'
+                  )}
+                >
+                  Employers
+                </Link>
+              </li>
+
+              <li
+                ref={servicesRef}
+                className="relative"
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== 'touch') setServicesOpen(true);
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType !== 'touch') setServicesOpen(false);
+                }}
+                onBlur={(e) => {
+                  if (
+                    e.relatedTarget &&
+                    !servicesRef.current?.contains(e.relatedTarget as Node)
+                  ) {
+                    setServicesOpen(false);
+                  }
+                }}
+              >
+                <button
+                  type="button"
+                  aria-expanded={servicesOpen}
+                  aria-controls="desktop-services-submenu"
+                  onClick={() => setServicesOpen((prev) => !prev)}
+                  className={cn(
+                    'inline-flex items-center gap-1 rounded-lg px-2.5 py-2 whitespace-nowrap transition-colors cursor-pointer',
+                    isServicesActive
+                      ? 'font-semibold text-[#08255A]'
+                      : 'hover:bg-slate-50 hover:text-[#08255A]'
+                  )}
+                >
+                  <span>Services</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cn(
+                      'h-3.5 w-3.5 transition-transform',
+                      servicesOpen && 'rotate-180'
+                    )}
+                  />
+                </button>
+
+                {servicesOpen && (
+                  <div
+                    id="desktop-services-submenu"
+                    className="absolute left-0 top-full pt-2"
+                  >
+                    <ul className="w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10">
+                      {SERVICE_SUBITEMS.map((sub) => (
+                        <li key={sub.href}>
+                          <Link
+                            href={sub.href}
+                            className="block rounded-xl px-3 py-2 text-sm font-medium text-[#08255A] transition-colors hover:bg-blue-50"
+                          >
                             {sub.label}
-                          </span>
-                          <span className="block text-xs text-slate-500">
-                            {sub.note}
-                          </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </li>
+
+              <li
+                ref={industriesRef}
+                className="relative"
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== 'touch') setIndustriesOpen(true);
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType !== 'touch') setIndustriesOpen(false);
+                }}
+                onBlur={(e) => {
+                  if (
+                    e.relatedTarget &&
+                    !industriesRef.current?.contains(e.relatedTarget as Node)
+                  ) {
+                    setIndustriesOpen(false);
+                  }
+                }}
+              >
+                <button
+                  type="button"
+                  aria-expanded={industriesOpen}
+                  aria-controls="desktop-industries-submenu"
+                  onClick={() => setIndustriesOpen((prev) => !prev)}
+                  className={cn(
+                    'inline-flex items-center gap-1 rounded-lg px-2.5 py-2 whitespace-nowrap transition-colors cursor-pointer',
+                    isIndustriesActive
+                      ? 'font-semibold text-[#08255A]'
+                      : 'hover:bg-slate-50 hover:text-[#08255A]'
+                  )}
+                >
+                  <span>Industries</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cn(
+                      'h-3.5 w-3.5 transition-transform',
+                      industriesOpen && 'rotate-180'
+                    )}
+                  />
+                </button>
+
+                {industriesOpen && (
+                  <div
+                    id="desktop-industries-submenu"
+                    className="absolute left-0 top-full pt-2"
+                  >
+                    <ul className="w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10">
+                      {INDUSTRY_SUBITEMS.map((sub) => (
+                        <li key={sub.href}>
+                          <Link
+                            href={sub.href}
+                            aria-current={
+                              isCurrent(sub.href) ? 'page' : undefined
+                            }
+                            className={cn(
+                              'block rounded-xl px-3 py-2 transition-colors',
+                              isCurrent(sub.href)
+                                ? 'bg-blue-50 text-[#08255A]'
+                                : 'hover:bg-slate-50'
+                            )}
+                          >
+                            <span className="block text-sm font-semibold text-[#08255A]">
+                              {sub.label}
+                            </span>
+                            <span className="block text-xs text-slate-500">
+                              {sub.note}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                      <li className="mt-1 border-t border-slate-100 pt-1">
+                        <Link
+                          href="/industries"
+                          className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#0095EB] hover:bg-blue-50"
+                        >
+                          <span>View All Industries</span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       </li>
-                    ))}
-                    <li className="mt-1 border-t border-slate-100 pt-1">
-                      <Link
-                        href="/industries"
-                        className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#0095EB] hover:bg-blue-50"
-                      >
-                        <span>View All Industries</span>
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </Link>
-                    </li>
-                  </ul>
-                </div>
+                    </ul>
+                  </div>
+                )}
+              </li>
+
+              <li>
+                <Link
+                  href="/career-insights"
+                  aria-current={
+                    isCurrent('/career-insights') ? 'page' : undefined
+                  }
+                  className={cn(
+                    'inline-flex items-center rounded-lg px-2.5 py-2 whitespace-nowrap transition-colors',
+                    isCurrent('/career-insights')
+                      ? 'font-semibold text-[#08255A]'
+                      : 'hover:bg-slate-50 hover:text-[#08255A]'
+                  )}
+                >
+                  Insights
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  href="/about"
+                  aria-current={isCurrent('/about') ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex items-center rounded-lg px-2.5 py-2 whitespace-nowrap transition-colors',
+                    isCurrent('/about')
+                      ? 'font-semibold text-[#08255A]'
+                      : 'hover:bg-slate-50 hover:text-[#08255A]'
+                  )}
+                >
+                  About
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  href="/contact"
+                  aria-current={isCurrent('/contact') ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex items-center rounded-lg px-2.5 py-2 whitespace-nowrap transition-colors',
+                    isCurrent('/contact')
+                      ? 'font-semibold text-[#08255A]'
+                      : 'hover:bg-slate-50 hover:text-[#08255A]'
+                  )}
+                >
+                  Contact
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {/* Dual Audience Segmented Pill matching screenshot */}
+          <div className="hidden items-center rounded-full border border-[#08255A]/30 bg-white p-0.5 sm:inline-flex">
+            <Link
+              href="/register?role=employee"
+              className={cn(
+                'rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors',
+                !isEmployerPath
+                  ? 'bg-[#08255A] text-white'
+                  : 'text-[#08255A] hover:bg-slate-50'
               )}
-            </li>
+            >
+              I&apos;m a Candidate
+            </Link>
+            <Link
+              href="/register?role=employer"
+              className={cn(
+                'rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors',
+                isEmployerPath
+                  ? 'bg-[#08255A] text-white'
+                  : 'text-[#08255A] hover:bg-slate-50'
+              )}
+            >
+              I&apos;m an Employer
+            </Link>
+          </div>
 
-            {TRAILING_LINKS.map((item) => {
-              const active = isCurrent(item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'inline-flex items-center rounded-lg px-2.5 py-2 whitespace-nowrap transition-colors',
-                      active
-                        ? 'bg-blue-50 font-semibold text-[#0A2259]'
-                        : 'hover:bg-slate-100 hover:text-[#0A2259]'
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        <div className="flex items-center gap-2">
           <Link
-            href="/for-employers"
-            className="hidden rounded-lg border border-[#0A2259] px-3.5 py-2 text-xs font-semibold text-[#0A2259] whitespace-nowrap transition-colors hover:bg-blue-50 sm:inline-flex"
+            href="/career-insights"
+            aria-label="Search insights and resources"
+            className="hidden rounded-full p-2 text-[#08255A] transition-colors hover:bg-slate-100 md:inline-flex"
           >
-            Hire Talent
+            <Search className="h-[18px] w-[18px]" aria-hidden="true" />
           </Link>
+
           <Link
-            href="/register?role=employee"
-            className="hidden items-center gap-1.5 rounded-lg bg-[#0A2259] px-3.5 py-2 text-xs font-semibold text-white whitespace-nowrap shadow-xs transition-colors hover:bg-[#143782] sm:inline-flex"
+            href={dashboardHref ?? '/login'}
+            aria-label={dashboardHref ? 'Open Dashboard' : 'Member Login'}
+            title={dashboardHref ? 'Open Dashboard' : 'Sign In'}
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-[#08255A] transition-colors hover:border-[#08255A] hover:bg-slate-50"
           >
-            <span>Submit Your CV</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <User className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden md:inline">
+              {dashboardHref ? 'Dashboard' : 'Login'}
+            </span>
           </Link>
 
           <button
@@ -290,23 +405,39 @@ export function SiteHeader({ dashboardHref }: SiteHeaderProps) {
           className="border-t border-slate-200 bg-white px-4 py-4 xl:hidden"
         >
           <ul className="space-y-1 text-sm font-medium text-slate-700">
-            {PRIMARY_LINKS.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={isCurrent(item.href) ? 'page' : undefined}
-                  className={cn(
-                    'block rounded-lg px-3 py-2',
-                    isCurrent(item.href)
-                      ? 'bg-blue-50 font-semibold text-[#0A2259]'
-                      : 'hover:bg-slate-100'
-                  )}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-
+            <li>
+              <Link
+                href="/"
+                aria-current={isCurrent('/') ? 'page' : undefined}
+                className="block rounded-lg px-3 py-2 hover:bg-slate-100"
+              >
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/for-candidates"
+                className="block rounded-lg px-3 py-2 hover:bg-slate-100"
+              >
+                Job Seekers
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/for-employers"
+                className="block rounded-lg px-3 py-2 hover:bg-slate-100"
+              >
+                Employers
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/services"
+                className="block rounded-lg px-3 py-2 hover:bg-slate-100"
+              >
+                Our Services
+              </Link>
+            </li>
             <li>
               <button
                 type="button"
@@ -315,15 +446,7 @@ export function SiteHeader({ dashboardHref }: SiteHeaderProps) {
                 onClick={() => setMobileIndustriesOpen((p) => !p)}
                 className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left hover:bg-slate-100 cursor-pointer"
               >
-                <span
-                  className={
-                    isIndustriesActive
-                      ? 'font-semibold text-[#0A2259]'
-                      : undefined
-                  }
-                >
-                  Industries
-                </span>
+                <span>Industries</span>
                 <ChevronDown
                   aria-hidden="true"
                   className={cn(
@@ -341,13 +464,7 @@ export function SiteHeader({ dashboardHref }: SiteHeaderProps) {
                     <li key={sub.href}>
                       <Link
                         href={sub.href}
-                        aria-current={isCurrent(sub.href) ? 'page' : undefined}
-                        className={cn(
-                          'block rounded-lg px-3 py-1.5 text-sm',
-                          isCurrent(sub.href)
-                            ? 'font-semibold text-[#0A2259]'
-                            : 'text-slate-600 hover:bg-slate-50'
-                        )}
+                        className="block rounded-lg px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50"
                       >
                         {sub.label}
                       </Link>
@@ -356,37 +473,44 @@ export function SiteHeader({ dashboardHref }: SiteHeaderProps) {
                 </ul>
               )}
             </li>
-
-            {TRAILING_LINKS.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={isCurrent(item.href) ? 'page' : undefined}
-                  className={cn(
-                    'block rounded-lg px-3 py-2',
-                    isCurrent(item.href)
-                      ? 'bg-blue-50 font-semibold text-[#0A2259]'
-                      : 'hover:bg-slate-100'
-                  )}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
+            <li>
+              <Link
+                href="/career-insights"
+                className="block rounded-lg px-3 py-2 hover:bg-slate-100"
+              >
+                Career Insights
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/about"
+                className="block rounded-lg px-3 py-2 hover:bg-slate-100"
+              >
+                About Us
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/contact"
+                className="block rounded-lg px-3 py-2 hover:bg-slate-100"
+              >
+                Contact Us
+              </Link>
+            </li>
           </ul>
 
           <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4">
             <Link
-              href="/for-employers"
-              className="rounded-lg border border-[#0A2259] px-3 py-2.5 text-center text-xs font-semibold text-[#0A2259]"
+              href="/register?role=employee"
+              className="rounded-full bg-[#08255A] px-3 py-2.5 text-center text-xs font-semibold text-white"
             >
-              Hire Talent
+              I&apos;m a Candidate
             </Link>
             <Link
-              href="/register?role=employee"
-              className="rounded-lg bg-[#0A2259] px-3 py-2.5 text-center text-xs font-semibold text-white"
+              href="/register?role=employer"
+              className="rounded-full border border-[#08255A] px-3 py-2.5 text-center text-xs font-semibold text-[#08255A]"
             >
-              Submit Your CV
+              I&apos;m an Employer
             </Link>
           </div>
         </nav>
