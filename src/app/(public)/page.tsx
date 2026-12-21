@@ -3,48 +3,23 @@ import Link from 'next/link';
 import {
   ArrowRight,
   Award,
-  Briefcase,
   CheckCircle2,
-  CircleDot,
   Compass,
-  Glasses,
   Network,
   Rocket,
   Settings,
-  Store,
-  TrendingUp,
   Users,
 } from 'lucide-react';
 import BackgroundPaths from '@/components/public/background-paths';
 import {
   IndustryCarousel,
   RevealBlock,
-  Tilt3DCard,
 } from '@/components/public/motion-primitives';
 import {
   CAREER_INSIGHTS_ARTICLES,
   INDUSTRIES_DATA,
   SIMPLE_PROCESS_STEPS,
-  SPECIALIST_DOMAIN_CARDS,
 } from '@/data/people-pilot-content';
-
-function renderDomainIcon(
-  icon: (typeof SPECIALIST_DOMAIN_CARDS)[number]['icon']
-) {
-  const cls = 'h-6 w-6 text-[#0095EB]';
-  switch (icon) {
-    case 'glasses':
-      return <Glasses className={cls} aria-hidden="true" />;
-    case 'store':
-      return <Store className={cls} aria-hidden="true" />;
-    case 'circle-dot':
-      return <CircleDot className={cls} aria-hidden="true" />;
-    case 'trending-up':
-      return <TrendingUp className={cls} aria-hidden="true" />;
-    case 'briefcase':
-      return <Briefcase className={cls} aria-hidden="true" />;
-  }
-}
 
 export default function LandingPage() {
   const latestInsights = CAREER_INSIGHTS_ARTICLES.slice(0, 3);
@@ -245,44 +220,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 4. SPECIALIST ROLES — Roles We Recruit Across Multiple Domains */}
-      <section className="py-12 lg:py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock>
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#0095EB]">
-                Specialist Roles
-              </span>
-              <span
-                aria-hidden="true"
-                className="h-px flex-1 bg-slate-200"
-              />
-            </div>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#08255A] sm:text-3xl">
-              Roles We Recruit Across Multiple Domains
-            </h2>
-          </RevealBlock>
-
-          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {SPECIALIST_DOMAIN_CARDS.map((card, idx) => (
-              <RevealBlock key={card.title} delay={idx * 0.04}>
-                <Link href={card.href} className="block h-full">
-                  <Tilt3DCard className="flex flex-col items-center justify-center bg-[#F8FBFF] p-6 text-center hover:border-[#0095EB]/50">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs ring-1 ring-blue-100">
-                      {renderDomainIcon(card.icon)}
-                    </div>
-                    <h3 className="mt-4 text-sm font-bold text-[#08255A]">
-                      {card.title}
-                    </h3>
-                  </Tilt3DCard>
-                </Link>
-              </RevealBlock>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. OUR PROCESS + Right Dark CTA Card */}
+      {/* 4. OUR PROCESS + Right Dark CTA Card */}
       <section className="py-12 lg:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <RevealBlock>

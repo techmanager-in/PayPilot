@@ -15,7 +15,7 @@ import { LEADERSHIP_TEAM } from '@/data/people-pilot-content';
 export const metadata: Metadata = {
   title: 'About Us & Leadership | People Pilot',
   description:
-    'Learn about People Pilot—our story, mission, vision, what makes us different, and our leadership.',
+    'Learn about People Pilot—our mission, vision, what makes us different, and our leadership.',
 };
 
 const DIFFERENTIATORS = [
@@ -30,89 +30,13 @@ export default function AboutPage() {
 
   return (
     <div className="bg-white">
-      {/* Split Light Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#F4F8FF] via-white to-[#EAF2FF] py-14 lg:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <span className="inline-block rounded-full bg-blue-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#0095EB]">
-                About Us
-              </span>
-              <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-[#08255A] sm:text-5xl">
-                People Make Businesses Better.
-              </h1>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                We are a specialist recruitment agency, committed to connecting
-                great talent with great businesses.
-              </p>
-            </div>
-
-            <div className="lg:col-span-6">
-              <div className="relative mx-auto aspect-[16/10] max-w-xl overflow-hidden rounded-3xl border-4 border-white bg-blue-50 shadow-xl">
-                <Image
-                  src="/images/hero-team.png"
-                  alt="People Pilot specialist recruitment team"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 560px"
-                  className="object-cover object-top"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Our Story */}
-      <section className="border-b border-slate-100 py-14 lg:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealBlock className="grid items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <h2 className="text-2xl font-extrabold text-[#08255A] sm:text-3xl">
-                Our Story
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-slate-600">
-                Founded with a vision to bridge the gap between exceptional
-                talent and growing businesses, People Pilot serves organisations
-                across multiple industries with a flagship specialisation in
-                Optical &amp; Eyewear.
-              </p>
-              <p className="mt-3 text-base leading-relaxed text-slate-600">
-                We don&apos;t believe in one-size-fits-all recruitment. Every
-                business has unique requirements, and every candidate has a
-                unique professional journey.
-              </p>
-              <Link
-                href="/services"
-                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#08255A] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#10347A]"
-              >
-                <span>Explore Our Services</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="lg:col-span-6">
-              <div className="relative aspect-[16/10] overflow-hidden rounded-3xl border border-slate-200 shadow-lg">
-                <Image
-                  src="/images/employer-handshake.png"
-                  alt="Partnership between employers and People Pilot"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 560px"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-          </RevealBlock>
-        </div>
-      </section>
-
       {/* Our Mission & Vision */}
       <section className="bg-[#F8FBFF] py-14 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <RevealBlock className="text-center">
-            <h2 className="text-2xl font-extrabold text-[#08255A] sm:text-3xl">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#08255A] sm:text-4xl">
               Our Mission &amp; Vision
-            </h2>
+            </h1>
           </RevealBlock>
 
           <div className="mt-8 grid gap-6 md:grid-cols-2">
