@@ -8,6 +8,7 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get('code');
   const next = searchParams.get('next');
+  const type = searchParams.get('type');
 
   if (!code) {
     return NextResponse.redirect(`${origin}/login?error=missing_code`);
@@ -43,10 +44,15 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(`${origin}/unauthorized?reason=suspended`);
   }
 
+  const fallbackNext =
+    type === 'recovery'
+      ? '/reset-password'
+      : getDashboardPathForRole(profile.role);
+
   const safeNext =
     next && next.startsWith('/') && !next.startsWith('//')
       ? next
-      : getDashboardPathForRole(profile.role);
+      : fallbackNext;
 
   return NextResponse.redirect(`${origin}${safeNext}`);
 }

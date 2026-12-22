@@ -101,12 +101,20 @@ export default function AdminLoginPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label
-                htmlFor="admin_password"
-                className="block text-sm font-medium text-slate-700"
-              >
-                Password
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="admin_password"
+                  className="block text-sm font-medium text-slate-700"
+                >
+                  Password
+                </label>
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-semibold text-[#1D6CE0] hover:text-[#0F2B5B]"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
                 <Input

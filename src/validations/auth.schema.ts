@@ -84,5 +84,24 @@ export const signUpSchema = z
     }
   });
 
+export const forgotPasswordSchema = z.object({
+  email: z.email({ error: 'Enter a valid email address' }).trim().toLowerCase(),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    password: z
+      .string()
+      .min(8, { error: 'Password must be at least 8 characters' })
+      .max(72, { error: 'Password cannot exceed 72 characters' }),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'Passwords do not match',
+  });
+
 export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
